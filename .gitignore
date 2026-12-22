@@ -221,3 +221,65 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# macOS / OS & GIS lock files
+.DS_Store
+Thumbs.db
+*.sr.lock
+
+# Manuscript drafts & figures (local only; not tracked in git)
+paper/
+*.docx
+*.doc
+figures/CAPTIONS.md
+figures/generate_captions.py
+
+# Large geospatial data, climate cubes, archives, and model outputs
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.gz
+*.7z
+*.rar
+*.tif
+*.tiff
+*.geotiff
+*.ovr
+*.aux.xml
+*.nc
+*.nc4
+*.hdf
+*.h5
+*.he5
+*.grib
+*.grib2
+*.img
+*.bil
+*.vrt
+*.parquet
+*.feather
+*.gpkg
+*.gdb/
+
+# Raw upstream WeTransfer bundle (contains nested .git, 892 MB zip, 21k+ GeoTIFFs, 21 MB CSV)
+data/mdb-future-climate-iwu-code2025/
+
+# Future large local downloads, caches, and raster output folders
+data/raw/
+data/downloads/
+data/interim/
+data/processed/
+data/geotiffs/
+**/GeoTIFFs/
+**/MDB Results*/
+**/Monthly Results.csv
+**/Seasonal Results.csv
+figures/data/
+figures/output/Graphical_Abstract_preview_500x200.png
+zenodo_release/
+zenodo_description.html
+
+# TODOs
+TODO.md
+

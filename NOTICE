@@ -1,0 +1,35 @@
+mdb-iwu-mapping
+Copyright 2026 Jackline W. Muturi, Sayantan Majumdar, Alfrick O. Onyinkwa,
+Christopher E. Ndehedehe, and Mark J. Kennard
+
+This product includes software developed for the Murray-Darling Basin
+irrigation water use (IWU) projection study (2001-2100).
+
+Upstream Software Attributions:
+1. OTTER v1.0.1 (Apache License 2.0)
+   The continuous daily two-layer root-zone soil-water balance kernel in
+   `src/otter_wb.py` adapts algorithms from OTTER v1.0.1:
+   Doherty, C. T., Purdy, A. J., Melton, F. S., Johnson, L. F.,
+   Rodriguez-Flores, J. M., Fishman, R., Guzman, A., Spota, J., Pearson, C.,
+   Minor, B., & Blankenau, P. (2026). OTTER: An Actual Evapotranspiration-
+   Driven Soil Water Balance Model for Calculating Effective Precipitation
+   and Irrigation Contributions to Crop Water Use.
+   Repository: https://github.com/watrs-csumb/otter
+   Preprint: https://doi.org/10.2139/ssrn.6986440
+   Modifications in `src/otter_wb.py`: Numba-accelerated vectorized multi-cell
+   execution, CSIRO SLGA 6-depth soil-hydraulic integration, and continuous
+   12-month Australian irrigation-season (Sep-Apr) aggregation.
+
+2. ASCE Standardized Reference Evapotranspiration Packages (Apache License 2.0)
+   Runtime dependencies `openet-refet-gee` (v0.7.1) and `refet` (v0.5.0)
+   implement ASCE-EWRI (2005, 2025) Penman-Monteith reference ET.
+
+3. pyCropWat v1.3.0 (MIT License)
+   Runtime dependency used for benchmark monthly effective-precipitation
+   comparisons (Majumdar et al., 2026b; https://doi.org/10.5281/zenodo.18201619).
+
+Dual-License Note:
+Source code in this repository is licensed under the Apache License, Version 2.0
+(see LICENSE). Derived harmonised datasets, tables, NetCDFs, COGs, figures, and
+documentation in the accompanying Zenodo release (10.5281/zenodo.25514394) are
+licensed under Creative Commons Attribution 4.0 International (CC BY 4.0).

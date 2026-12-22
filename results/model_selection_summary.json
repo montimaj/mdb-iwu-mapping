@@ -1,0 +1,13 @@
+{
+  "primary_water_balance": "OTTER v1.0.1 (daily 2-layer root zone, CSIRO/SLGA soils, MAD=0.5)",
+  "primary_model": "KG-stratified ET0F",
+  "promote_kg_as_primary": true,
+  "otter_005_vs_025_diff_pct": 0.07106312077361605,
+  "otter_kg_vol_NSE": 0.7411335887218162,
+  "otter_lumped_vol_NSE": 0.7132587273479838,
+  "otter_kg_depth_NSE": 0.6777199159777819,
+  "otter_kg_depth_RMSD_mm": 42.00376145362027,
+  "otter_kg_rel_bias_pct": 7.630777835932842,
+  "cropwat_kg_vol_NSE": 0.05785495744037339,
+  "cropwat_kg_rel_bias_pct": 20.43877542832282
+}

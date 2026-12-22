@@ -1,0 +1,50 @@
+# Pinned environment for mdb-iwu-mapping (reproducible pipeline & figures).
+#
+# Usage:
+#   conda env create -f environment.yml
+#   conda activate mdb-iwu-mapping
+#   pytest
+
+name: mdb-iwu-mapping
+
+channels:
+  - conda-forge
+  - nodefaults
+
+dependencies:
+  - python=3.11.7
+
+  # --- numerics, stats, and tabular ---
+  - numpy=1.26.4
+  - pandas=2.3.3
+  - scipy=1.11.4
+  - statsmodels=0.14.0
+  - numba>=0.60.0
+  - tabulate>=0.9.0
+
+  # --- geospatial and climate cubes ---
+  - rasterio=1.4.4
+  - geopandas=1.1.2
+  - shapely=2.1.2
+  - pyproj=3.7.2
+  - xarray=2025.12.0
+  - netcdf4=1.7.4
+  - h5py>=3.10.0
+  - fsspec>=2024.2.0
+  - cftime=1.6.5
+
+  # --- publication figures & testing ---
+  - matplotlib=3.8.0
+  - requests=2.32.3
+  - urllib3>=2.0.0
+  - pytest=7.4.0
+
+  # --- earth engine, cloud storage & effective precipitation ---
+  - pip
+  - pip:
+      - earthengine-api==1.7.4
+      - google-cloud-storage>=2.16.0
+      - openet-refet-gee>=0.3.0
+      - pycropwat==1.3.0
+      - python-docx>=1.1.0
+      - refet==0.5.0

@@ -1,0 +1,542 @@
+"""Supplementary Figures S1-S5, S7-S8 (all single-source-of-truth from results/).
+
+  - FigS1_silo_harmonisation   : SILO vs NEX-GDDP-CMIP6 (raw vs harmonised) ASCE-PM ET0 and rain bias (MDB + KG)
+  - FigS2_individual_gcms      : Individual 8-GCM projected IWU trajectories across all 4 SSPs
+  - FigS3_validation_peff_mk   : Seasonal IWU validation (depth RMSD across 7 water-balance / Peff methods) + month-specific MK slopes
+  - FigS4_kg_aridification     : 1991-2020 vs 2071-2099 Koppen-Geiger shifts over MDB irrigated land (SSP5-8.5 + shift bars)
+  - FigS5_anova_area_sensitivity: ANOVA method sensitivity (raw eta^2, unbiased, Bosshard-4, annual internal) + +/-10% IA bounds
+  - FigS7_spatial_anova_gradient: North-to-south KG-zone unbiased ANOVA bars + 0.25-deg spatial Late SSP/(GCM+SSP) map
+  - FigS8_otter_mechanics      : 0.05-deg SLGA root-zone AWS_max map, OTTER MAD sensitivity, and OTTER vs. CROPWAT + deep perc.
+"""
+
+from __future__ import annotations
+
+import calendar
+from pathlib import Path
+
+import geopandas as gpd
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from matplotlib.colors import BoundaryNorm, LinearSegmentedColormap, ListedColormap
+from matplotlib.lines import Line2D
+from matplotlib.patches import Patch
+import numpy as np
+import pandas as pd
+import rasterio
+import xarray as xr
+
+from src import climate_math as cm
+from src import config as cfg
+from src import plot_style as ps
+
+MONTH_ABBR = [calendar.month_abbr[m] for m in cfg.IRRIGATION_MONTHS]
+
+
+def build_fig_s1_harmonisation(out_dir=cfg.FIGURES_OUT_DIR, stem="FigS1_silo_harmonisation"):
+    ps.apply_pub_style(font_size=7.6)
+    diag = pd.read_csv(cfg.RESULTS_DIR / "silo_vs_cmip6_overlap_diagnostics.csv")
+    fit = diag[diag["window"] == "Historical fit (2001-2014)"]
+    oos = diag[diag["window"] == "Continuity check (2015-2024)"]
+    regs = ["MDB"] + cfg.KG_MAJOR_ZONES
+
+    fig, (ax_a, ax_b, ax_c) = plt.subplots(1, 3, figsize=(ps.COL_DOUBLE_W, 70.0 * ps.MM))
+    fig.subplots_adjust(left=0.075, right=0.985, top=0.955, bottom=0.21, wspace=0.29)
+
+    x = np.arange(len(regs))
+    bw = 0.24
+
+    # (a) 2001-2014 ASCE-PM ET0 bias relative to SILO FAO-56/ASCE PM (raw vs harmonised)
+    g_fit = fit.groupby("region").mean(numeric_only=True).reindex(regs)
+    ax_a.bar(x - 0.18, g_fit["et0_raw_bias_pct"], width=0.34, color=ps.SCI_ORANGE, label="Raw GCM ASCE-PM vs. SILO PM")
+    ax_a.bar(x + 0.18, g_fit["et0_harm_bias_pct"], width=0.34, color=ps.SCI_BLUE, label="Harmonised GCM ASCE-PM vs. SILO PM")
+    ax_a.axhline(0, color=ps.SCI_INK, lw=0.65)
+    ax_a.set_xticks(x); ax_a.set_xticklabels(regs)
+    ax_a.set_ylabel(r"ASCE-PM $\mathrm{ET}_{0}$ bias, 2001-2014 (%)")
+    ax_a.grid(True, axis="y", alpha=0.5); ax_a.spines["top"].set_visible(False); ax_a.spines["right"].set_visible(False)
+    ps.add_panel_label(ax_a, "a", x=0.02, y=0.96, fontsize=8.5)
+
+    # (b) 2015-2024 ASCE-PM ET0 continuity bias (raw vs harmonised)
+    g_oos = oos.groupby("region").mean(numeric_only=True).reindex(regs)
+    ax_b.bar(x - 0.18, g_oos["et0_raw_bias_pct"], width=0.34, color=ps.SCI_ORANGE)
+    ax_b.bar(x + 0.18, g_oos["et0_harm_bias_pct"], width=0.34, color=ps.SCI_BLUE)
+    ax_b.axhline(0, color=ps.SCI_INK, lw=0.65)
+    ax_b.set_xticks(x); ax_b.set_xticklabels(regs)
+    ax_b.set_ylabel(r"2015-2024 $\mathrm{ET}_{0}$ bias (%)")
+    ax_b.grid(True, axis="y", alpha=0.5); ax_b.spines["top"].set_visible(False); ax_b.spines["right"].set_visible(False)
+    ps.add_panel_label(ax_b, "b", x=0.02, y=0.96, fontsize=8.5)
+
+    # (c) Seasonal rainfall bias (2001-2014 fit: raw vs harmonised)
+    ax_c.bar(x - 0.18, g_fit["rain_raw_bias_pct"], width=0.34, color=ps.SCI_ORANGE)
+    ax_c.bar(x + 0.18, g_fit["rain_harm_bias_pct"], width=0.34, color=ps.SCI_BLUE)
+    ax_c.axhline(0, color=ps.SCI_INK, lw=0.65)
+    ax_c.set_xticks(x); ax_c.set_xticklabels(regs)
+    ax_c.set_ylabel("Rainfall bias, 2001-2014 (%)")
+    ax_c.grid(True, axis="y", alpha=0.5); ax_c.spines["top"].set_visible(False); ax_c.spines["right"].set_visible(False)
+    ps.add_panel_label(ax_c, "c", x=0.02, y=0.96, fontsize=8.5)
+
+    leg_h = [
+        Patch(facecolor=ps.SCI_ORANGE, label="Raw NEX-GDDP-CMIP6 ASCE-PM (8-GCM mean)"),
+        Patch(facecolor=ps.SCI_BLUE, label="SILO-harmonised NEX-GDDP-CMIP6 ASCE-PM (8-GCM mean)"),
+    ]
+    fig.legend(handles=leg_h, loc="lower center", bbox_to_anchor=(0.52, 0.012), ncol=2, frameon=False, fontsize=6.8, columnspacing=1.5)
+    pdf_p, png_p = ps.save_pub_figure(fig, out_dir, stem)
+    plt.close(fig)
+    print(f"[FIG] Saved {pdf_p.name} & {png_p.name}", flush=True)
+
+
+def build_fig_s2_individual_gcms(out_dir=cfg.FIGURES_OUT_DIR, stem="FigS2_individual_gcms"):
+    ps.apply_pub_style(font_size=7.4)
+    proj = pd.read_csv(cfg.RESULTS_DIR / "projected_seasonal_mdb_2025_2100.csv")
+
+    fig, axes = plt.subplots(2, 2, figsize=(ps.COL_DOUBLE_W, 114.0 * ps.MM), sharex=True, sharey=True)
+    fig.subplots_adjust(left=0.085, right=0.985, top=0.905, bottom=0.115, hspace=0.12, wspace=0.09)
+
+    for idx, (ax, ssp) in enumerate(zip(axes.flat, cfg.ACTIVE_SSPS)):
+        sub = proj[proj["SSP"] == ssp]
+        for gcm in cfg.ACTIVE_GCMS:
+            sg = sub[sub["GCM"] == gcm].sort_values("Season")
+            # 11-year centred rolling average to make individual 8-GCM trajectories clearly distinguishable
+            roll = sg["IWU_GL"].rolling(11, center=True, min_periods=5).mean()
+            ax.plot(sg["Season"], roll, color=ps.GCM_COLORS[gcm], lw=1.15, alpha=0.90, label=gcm)
+        ax.axvline(2050.5, color="#888888", lw=0.55, ls=":")
+        ax.axvline(2075.5, color="#888888", lw=0.55, ls=":")
+        ax.text(
+            0.02, 0.96, f"({chr(ord('a') + idx)}) {ssp}",
+            transform=ax.transAxes, ha="left", va="top",
+            fontsize=8.2, fontweight="bold", color=ps.SSP_COLORS[ssp],
+            path_effects=ps.TEXT_HALO, zorder=6,
+        )
+        ax.grid(True, axis="y", alpha=0.5); ax.spines["top"].set_visible(False); ax.spines["right"].set_visible(False)
+        ax.set_xlim(2025, 2100)
+        ax.set_xticks([2025, 2040, 2055, 2070, 2085, 2100])
+
+    axes[0, 0].set_ylabel("11-yr rolling seasonal IWU (GL)")
+    axes[1, 0].set_ylabel("11-yr rolling seasonal IWU (GL)")
+    axes[1, 0].set_xlabel("Irrigation season (ending year)")
+    axes[1, 1].set_xlabel("Irrigation season (ending year)")
+    handles = [Line2D([0], [0], color=ps.GCM_COLORS[g], lw=1.35, label=g) for g in cfg.ACTIVE_GCMS]
+    fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.53, 0.992), ncol=4, frameon=False, fontsize=6.5, columnspacing=1.1)
+
+    pdf_p, png_p = ps.save_pub_figure(fig, out_dir, stem)
+    plt.close(fig)
+    print(f"[FIG] Saved {pdf_p.name} & {png_p.name}", flush=True)
+
+
+def build_fig_s3_validation_mk(out_dir=cfg.FIGURES_OUT_DIR, stem="FigS3_validation_peff_mk"):
+    ps.apply_pub_style(font_size=7.4)
+    val = pd.read_csv(cfg.RESULTS_DIR / "validation_iwu_peff_methods_2017_2024.csv")
+    stat = pd.read_csv(cfg.RESULTS_DIR / "historical_etof_stationarity.csv")
+
+    fig, (ax_a, ax_b) = plt.subplots(1, 2, figsize=(ps.COL_DOUBLE_W, 88.0 * ps.MM), gridspec_kw={"width_ratios": [1.22, 1.0]})
+    fig.subplots_adjust(left=0.195, right=0.985, top=0.955, bottom=0.17, wspace=0.26)
+
+    # (a) Depth RMSD across all 7 water-balance / Peff methods: Lumped vs KG-stratified ET0F
+    sub = val[val["peff_scale"] == "Gridded 0.05 deg"]
+    methods = sub["peff_method"].unique().tolist()
+    ym = np.arange(len(methods))
+    lump = sub[sub["etof_scheme"] == "Lumped basin ET0F"].set_index("peff_method").reindex(methods)
+    kg = sub[sub["etof_scheme"] == "KG-stratified ET0F"].set_index("peff_method").reindex(methods)
+    ax_a.barh(ym - 0.18, lump["depth_RMSD_mm"], height=0.34, color=ps.SCI_BLUE, label=r"Lumped basin $\mathrm{ET}_{0}\mathrm{F}$")
+    ax_a.barh(ym + 0.18, kg["depth_RMSD_mm"], height=0.34, color=ps.SCI_AQUA, label=r"KG-stratified $\mathrm{ET}_{0}\mathrm{F}$")
+    disp_methods = [
+        m.replace(" (daily 2-layer, SLGA)", "\n(daily 2-layer, SLGA)")
+        .replace(" + NWI carry-forward", "\n+ NWI carry-forward")
+        .replace(" (FAO HWSD v2 AWC)", "\n(FAO HWSD v2 AWC)")
+        .replace(" (76.2 mm)", "\n(76.2 mm)")
+        for m in methods
+    ]
+    ax_a.set_yticks(ym); ax_a.set_yticklabels(disp_methods, fontsize=5.9)
+    ax_a.set_ylim(len(methods) - 0.35, -1.05)
+    ax_a.set_xlim(0, 212)
+    ax_a.set_xlabel("Validation IWU depth RMSD (mm, 2017-2024)")
+    ax_a.grid(True, axis="x", alpha=0.5); ax_a.spines["top"].set_visible(False); ax_a.spines["right"].set_visible(False)
+    ax_a.legend(loc="upper right", frameon=True, facecolor="white", edgecolor="#cccccc", fontsize=6.2)
+    ps.add_panel_label(ax_a, "a", x=0.02, y=0.985, fontsize=8.5)
+
+    # (b) Month-specific Mann-Kendall Sen's slopes (2001-2024) for MDB
+    mk_m = stat[(stat["region"] == "MDB") & (stat["month"] > 0)].set_index("month").reindex(cfg.IRRIGATION_MONTHS)
+    xm = np.arange(8)
+    colors = [ps.SCI_ORANGE if p < 0.05 else "#7f8c8d" for p in mk_m["p_value"]]
+    ax_b.bar(xm, mk_m["sen_slope"] * 10.0, width=0.55, color=colors, edgecolor="white", lw=0.4)
+    ax_b.axhline(0, color=ps.SCI_INK, lw=0.7)
+    for i, (sl, pv) in enumerate(zip(mk_m["sen_slope"] * 10.0, mk_m["p_value"])):
+        star = "*" if pv < 0.05 else ""
+        va = "bottom" if sl >= 0 else "top"
+        off = 0.0018 if sl >= 0 else -0.0018
+        ax_b.text(i, sl + off, f"p={pv:.2f}{star}", ha="center", va=va, fontsize=5.6, color=ps.SCI_INK)
+    ax_b.set_ylim(-0.027, 0.047)
+    ax_b.set_xticks(xm); ax_b.set_xticklabels(MONTH_ABBR)
+    ax_b.set_xlabel("Irrigation-season month")
+    ax_b.set_ylabel(r"Sen's slope of $\mathrm{ET}_{0}\mathrm{F}$ (decade$^{-1}$)")
+    ax_b.grid(True, axis="y", alpha=0.5); ax_b.spines["top"].set_visible(False); ax_b.spines["right"].set_visible(False)
+    ps.add_panel_label(ax_b, "b", x=0.02, y=0.97, fontsize=8.5)
+
+    pdf_p, png_p = ps.save_pub_figure(fig, out_dir, stem)
+    plt.close(fig)
+    print(f"[FIG] Saved {pdf_p.name} & {png_p.name}", flush=True)
+
+
+def build_fig_s4_kg_aridification(out_dir=cfg.FIGURES_OUT_DIR, stem="FigS4_kg_aridification"):
+    ps.apply_pub_style(font_size=7.4)
+    mdb = gpd.read_file(cfg.MDB_BOUNDARY_SHP).to_crs(4326)
+    tr = pd.read_csv(cfg.PROCESSED_DIR / "kg_aridification_transitions.csv")
+    tr_late = tr[tr["future_period"] == "2071-2099"]
+
+    fig = plt.figure(figsize=(ps.COL_DOUBLE_W, 88.0 * ps.MM))
+    ax_a = fig.add_axes([0.045, 0.175, 0.275, 0.775])
+    ax_b = fig.add_axes([0.335, 0.175, 0.275, 0.775])
+    ax_c = fig.add_axes([0.675, 0.195, 0.305, 0.755])
+
+    kg_cmap = ListedColormap([
+        "#eef3f7", ps.KG_COLORS["BWh"], ps.KG_COLORS["BSh"],
+        ps.KG_COLORS["BSk"], ps.KG_COLORS["Cfa"], ps.KG_COLORS["Cfb"], "#cccccc",
+    ])
+    norm_kg = BoundaryNorm(np.arange(-0.5, 7.5, 1.0), kg_cmap.N)
+
+    from shapely.geometry import box as sbox
+    w, s, e, n = 138.5, -37.75, 152.5, -24.5
+    outside = gpd.overlay(gpd.GeoDataFrame(geometry=[sbox(w - 1, s - 1, e + 1, n + 1)], crs=4326), mdb, how="difference")
+
+    for ax_p, tag, letter in (
+        (ax_a, "1991_2020", "a"),
+        (ax_b, "2071_2099_ssp585", "b"),
+    ):
+        with rasterio.open(cfg.RAW_DIR / "koppen_geiger" / f"mdb_kg_1km_{tag}.tif") as src:
+            arr = src.read(1)
+            b = src.bounds
+            ext = (b.left, b.right, b.bottom, b.top)
+        disp = np.zeros_like(arr, dtype=np.uint8)
+        disp[arr == 4] = 1
+        disp[arr == 6] = 2
+        disp[np.isin(arr, [5, 7, 8])] = 3
+        disp[np.isin(arr, [11, 14])] = 4
+        disp[np.isin(arr, [9, 12, 15])] = 5
+        disp[(arr > 0) & (disp == 0)] = 6
+        ax_p.imshow(disp, extent=ext, origin="upper", cmap=kg_cmap, norm=norm_kg, alpha=0.88, aspect="auto", zorder=1)
+        outside.plot(ax=ax_p, facecolor="white", edgecolor="none", alpha=0.80, zorder=2)
+        mdb.boundary.plot(ax=ax_p, color=ps.SCI_INK, lw=0.85, zorder=3)
+        ax_p.set_xlim(w, e); ax_p.set_ylim(s, n)
+        ps.format_lon_lat_ticks(ax_p, lons=(140, 145, 150), lats=(-36, -32, -28), show_y=(letter == "a"))
+        ps.add_panel_label(ax_p, letter, x=0.03, y=0.96, fontsize=8.0, halo=True)
+
+    # Panel (c): % of MDB irrigated footprint shifting KG class by 2071-2099 across SSPs
+    sh = tr_late[tr_late["shifted"]].groupby("SSP")["area_pct_of_mdb_irrigated"].sum().reindex(cfg.ACTIVE_SSPS)
+    xc = np.arange(4)
+    bars = ax_c.bar(xc, sh.values, width=0.56, color=[ps.SSP_COLORS[s] for s in cfg.ACTIVE_SSPS], edgecolor="white", lw=0.5)
+    for rect in bars:
+        h = rect.get_height()
+        ax_c.text(rect.get_x() + rect.get_width() / 2, h + 1.2, f"{h:.1f}%", ha="center", va="bottom", fontsize=6.6, fontweight="bold")
+    ax_c.set_xticks(xc); ax_c.set_xticklabels(["SSP1-2.6", "SSP2-4.5", "SSP3-7.0", "SSP5-8.5"], fontsize=6.3, rotation=15)
+    ax_c.set_ylim(0, 72)
+    ax_c.set_ylabel("Irrigated area shifting KG zone (%)")
+    ax_c.grid(True, axis="y", alpha=0.5); ax_c.spines["top"].set_visible(False); ax_c.spines["right"].set_visible(False)
+    ps.add_panel_label(ax_c, "c", x=0.03, y=0.96, fontsize=8.0)
+
+    leg_h = [
+        Patch(facecolor=ps.KG_COLORS[z], label=z) for z in ("BWh", "BSh", "BSk", "Cfa", "Cfb")
+    ]
+    fig.legend(handles=leg_h, loc="lower left", bbox_to_anchor=(0.06, 0.025), ncol=5, frameon=False, fontsize=6.8, columnspacing=1.0)
+
+    pdf_p, png_p = ps.save_pub_figure(fig, out_dir, stem)
+    plt.close(fig)
+    print(f"[FIG] Saved {pdf_p.name} & {png_p.name}", flush=True)
+
+
+def build_fig_s5_anova_area(out_dir=cfg.FIGURES_OUT_DIR, stem="FigS5_anova_area_sensitivity"):
+    ps.apply_pub_style(font_size=7.4)
+    anv = pd.read_csv(cfg.RESULTS_DIR / "uncertainty_anova_summary.csv")
+    mdb_a = anv[anv["Region"] == "MDB"].set_index("Period")
+    t5 = pd.read_csv(cfg.RESULTS_DIR / "projected_period_summary_table5_s3.csv")
+
+    fig, (ax_a, ax_b) = plt.subplots(1, 2, figsize=(ps.COL_DOUBLE_W, 84.0 * ps.MM))
+    fig.subplots_adjust(left=0.080, right=0.985, top=0.955, bottom=0.27, wspace=0.26)
+
+    # (a) Late-century ANOVA sensitivity across 4 methods
+    late = mdb_a.loc["Late (2076-2100)"]
+    m_labels = ["Raw\n" + r"$\eta^{2}$", "Unbiased\nvar.", "Bosshard\n4-GCM", "Annual\n(w/ internal)"]
+    g_vals = [late["eta2_gcm_pct"], late["unbiased_var_gcm_pct"], late["bosshard4_gcm_pct"], late["annual_share_gcm_pct"]]
+    s_vals = [late["eta2_ssp_pct"], late["unbiased_var_ssp_pct"], late["bosshard4_ssp_pct"], late["annual_share_ssp_pct"]]
+    i_vals = [late["eta2_int_pct"], late["unbiased_var_int_pct"], late["bosshard4_int_pct"], late["annual_share_int_pct"]]
+    int_ann = [0.0, 0.0, 0.0, late["annual_share_internal_pct"]]
+
+    x = np.arange(4)
+    ax_a.bar(x, g_vals, width=0.52, color=ps.SCI_BLUE, label="GCM")
+    ax_a.bar(x, s_vals, width=0.52, bottom=g_vals, color=ps.SCI_ORANGE, label="SSP")
+    ax_a.bar(x, i_vals, width=0.52, bottom=np.array(g_vals) + np.array(s_vals), color="#9ca3af", label="GCM × SSP / residual")
+    ax_a.bar(x, int_ann, width=0.52, bottom=np.array(g_vals) + np.array(s_vals) + np.array(i_vals), color="#d1d5db", hatch="///", edgecolor="#666666", lw=0.4, label="Interannual internal var.")
+    ax_a.set_xticks(x); ax_a.set_xticklabels(m_labels, fontsize=6.6)
+    ax_a.set_ylim(0, 114)
+    ax_a.set_yticks([0, 20, 40, 60, 80, 100])
+    ax_a.set_ylabel("Variance share in Late 2076-2100 (%)")
+    ax_a.grid(True, axis="y", alpha=0.5); ax_a.spines["top"].set_visible(False); ax_a.spines["right"].set_visible(False)
+    ax_a.legend(loc="upper center", bbox_to_anchor=(0.5, -0.22), ncol=2, frameon=False, fontsize=6.1)
+    ps.add_panel_label(ax_a, "a", x=0.02, y=0.985, fontsize=8.5)
+
+    # (b) +/-10% irrigated-area sensitivity bounds for Late (2076-2100) vs Early baseline
+    late_t5 = t5[t5["Period"].str.startswith("Late")].set_index("SSP").reindex(cfg.ACTIVE_SSPS)
+    early_t5 = t5[t5["Period"].str.startswith("Early")].set_index("SSP").reindex(cfg.ACTIVE_SSPS)
+    xs = np.arange(4)
+    bw = 0.24
+    ax_b.bar(xs - bw, late_t5["Mean_Minus10_GL"], width=bw, color=ps.SCI_AQUA, label="-10% irrigated area")
+    ax_b.bar(xs, late_t5["Mean_IWU_GL"], width=bw, color=ps.SCI_BLUE, label="Fixed 2001-2024 mean area")
+    ax_b.bar(xs + bw, late_t5["Mean_Plus10_GL"], width=bw, color=ps.SCI_ORANGE, label="+10% irrigated area")
+    ax_b.plot(xs, early_t5["Mean_IWU_GL"], color=ps.SCI_INK, lw=1.1, ls="--", marker="D", ms=3.5, label="Early (2025-2050) mean")
+    ax_b.set_xticks(xs); ax_b.set_xticklabels(cfg.ACTIVE_SSPS, fontsize=6.5)
+    ax_b.set_ylabel("Late-century mean IWU (GL)")
+    ax_b.grid(True, axis="y", alpha=0.5); ax_b.spines["top"].set_visible(False); ax_b.spines["right"].set_visible(False)
+    ax_b.legend(loc="upper center", bbox_to_anchor=(0.5, -0.22), ncol=2, frameon=False, fontsize=6.1)
+    ps.add_panel_label(ax_b, "b", x=0.02, y=0.96, fontsize=8.5)
+
+    pdf_p, png_p = ps.save_pub_figure(fig, out_dir, stem)
+    plt.close(fig)
+    print(f"[FIG] Saved {pdf_p.name} & {png_p.name}", flush=True)
+
+
+def _load_mdb_context():
+    mdb = gpd.read_file(cfg.MDB_BOUNDARY_SHP).to_crs(4326)
+    st_hits = sorted((cfg.FIGURES_DATA_DIR / "abs_states").rglob("*.shp"))
+    states = gpd.read_file(st_hits[0]).to_crs(4326)
+    if "STE_NAME21" in states.columns:
+        states = states[~states["STE_NAME21"].str.contains("Other|Outside", case=False, na=False)]
+    states["geometry"] = states.geometry.simplify(0.03, preserve_topology=True)
+    riv_hits = sorted((cfg.FIGURES_DATA_DIR / "hydrorivers").rglob("*.shp"))
+    riv = gpd.read_file(riv_hits[0], bbox=tuple(mdb.total_bounds)).to_crs(4326)
+    riv_major = gpd.clip(riv[riv["DIS_AV_CMS"] >= 35.0], mdb)
+    return mdb, states, riv_major
+
+
+def build_fig_s7_spatial_anova(out_dir=cfg.FIGURES_OUT_DIR, stem="FigS7_spatial_anova_gradient"):
+    """Figure S7: North-to-south KG-zone unbiased ANOVA + 0.25-deg spatial Late SSP dominance map."""
+    ps.apply_pub_style(font_size=7.4)
+    anv = pd.read_csv(cfg.RESULTS_DIR / "uncertainty_anova_summary.csv")
+    mdb, states, riv_major = _load_mdb_context()
+
+    # Compute cell-level Late (2076-2100) unbiased GCM & SSP variance directly from projected cube
+    with xr.open_dataset(cfg.PROCESSED_DIR / "projected_seasonal_cubes_0p25deg_2025_2100.nc") as ds:
+        seasons = ds["season"].values.astype(int)
+        late_mask = (seasons >= 2076) & (seasons <= 2100)
+        # Mean across late seasons -> shape (ssp=4, gcm=8, H=53, W=56)
+        late_iwu = np.nanmean(ds["iwu_gl"].values[late_mask], axis=0)
+        lats = ds["lat"].values
+        lons = ds["lon"].values
+    with xr.open_dataset(cfg.PROCESSED_DIR / "irrigated_area_0p25deg_annual.nc") as ds_a:
+        irr_mask = ds_a["mean_irrigated_area_km2"].values > 0
+
+    H, W = irr_mask.shape
+    ssp_rel = np.full((H, W), np.nan, dtype=np.float64)
+    for r, c in zip(*np.nonzero(irr_mask)):
+        # matrix shape (n_gcm=8, n_ssp=4); exact df-adjusted unbiased variance components
+        mat = late_iwu[:, :, r, c].T
+        if np.all(np.isfinite(mat)) and np.nanstd(mat) > 1e-9:
+            grand = mat.mean()
+            g_m = mat.mean(axis=1, keepdims=True)
+            s_m = mat.mean(axis=0, keepdims=True)
+            ss_g = float(np.sum((g_m - grand) ** 2) * mat.shape[1])
+            ss_s = float(np.sum((s_m - grand) ** 2) * mat.shape[0])
+            ss_i = float(np.sum((mat - g_m - s_m + grand) ** 2))
+            ms_g = ss_g / (mat.shape[0] - 1)
+            ms_s = ss_s / (mat.shape[1] - 1)
+            ms_i = ss_i / ((mat.shape[0] - 1) * (mat.shape[1] - 1))
+            vg = max(0.0, (ms_g - ms_i) / mat.shape[1])
+            vs = max(0.0, (ms_s - ms_i) / mat.shape[0])
+            if (vg + vs) > 1e-12:
+                ssp_rel[r, c] = 100.0 * vs / (vg + vs)
+
+    fig = plt.figure(figsize=(ps.COL_DOUBLE_W, 96.0 * ps.MM))
+    ax_a = fig.add_axes([0.075, 0.235, 0.435, 0.720])
+    ax_b = fig.add_axes([0.585, 0.215, 0.395, 0.745])
+
+    # (a) North-to-south KG-zone Late (2076-2100) unbiased ANOVA stacked bars
+    zones_ns = ["KG:BSh", "KG:Cfa", "KG:BSk", "KG:Cfb"]
+    z_labels = ["BSh\n(north)", "Cfa\n(east)", "BSk\n(south-west)", "Cfb\n(south-east)"]
+    late_kg = anv[anv["Period"].str.startswith("Late")].set_index("Region").reindex(zones_ns)
+    g_v = late_kg["unbiased_var_gcm_pct"].to_numpy()
+    s_v = late_kg["unbiased_var_ssp_pct"].to_numpy()
+    r_v = late_kg["unbiased_var_int_pct"].to_numpy()
+
+    x = np.arange(4)
+    bw = 0.54
+    ax_a.bar(x, g_v, width=bw, color=ps.SCI_BLUE, edgecolor="white", lw=0.4, label="GCM (climate model)")
+    ax_a.bar(x, s_v, width=bw, bottom=g_v, color=ps.SCI_ORANGE, edgecolor="white", lw=0.4, label="SSP (emissions pathway)")
+    ax_a.bar(x, r_v, width=bw, bottom=g_v + s_v, color="#9ca3af", edgecolor="white", lw=0.4, label="GCM × SSP / residual")
+
+    for i in range(4):
+        ax_a.text(i, g_v[i] / 2.0, f"{g_v[i]:.1f}%", ha="center", va="center", fontsize=6.4, fontweight="bold", color="white")
+        ax_a.text(i, g_v[i] + s_v[i] / 2.0, f"{s_v[i]:.1f}%", ha="center", va="center", fontsize=6.4, fontweight="bold", color="white")
+        ax_a.text(i, g_v[i] + s_v[i] + r_v[i] / 2.0, f"{r_v[i]:.1f}%", ha="center", va="center", fontsize=6.1, color="#1a1a1a")
+
+    ax_a.set_xticks(x)
+    ax_a.set_xticklabels(z_labels, fontsize=6.6)
+    ax_a.set_ylim(0, 112)
+    ax_a.set_yticks([0, 20, 40, 60, 80, 100])
+    ax_a.set_ylabel("Unbiased variance share in Late 2076-2100 (%)")
+    ax_a.grid(True, axis="y", alpha=0.5)
+    ax_a.spines["top"].set_visible(False)
+    ax_a.spines["right"].set_visible(False)
+    ax_a.legend(loc="upper center", bbox_to_anchor=(0.50, -0.175), ncol=2, frameon=False, fontsize=6.2, columnspacing=1.0)
+    ps.add_panel_label(ax_a, "a", x=0.02, y=0.985, fontsize=8.5)
+
+    # (b) Spatial map of Late SSP / (GCM + SSP) dominance (blue = GCM-led, orange = SSP-led)
+    cmap_dom = LinearSegmentedColormap.from_list(
+        "gcm_ssp_div",
+        ["#0c4a8a", ps.SCI_BLUE, "#8ec1ea", "#f7f7f7", "#f4a582", ps.SCI_ORANGE, "#9a2b06"],
+        N=256,
+    )
+    cmap_dom.set_bad(color=ps.NON_IRR_BG, alpha=0.0)
+    extent = (lons.min() - 0.125, lons.max() + 0.125, lats.min() - 0.125, lats.max() + 0.125)
+    w, s, e, n = 138.5, -37.75, 152.5, -24.5
+
+    ax_b.set_facecolor("white")
+    mdb.plot(ax=ax_b, facecolor=ps.NON_IRR_BG, edgecolor="none", zorder=1)
+    states.boundary.plot(ax=ax_b, color="#b8b8b8", lw=0.35, ls="--", zorder=2)
+    riv_major.plot(ax=ax_b, color=ps.RIVER_BLUE, lw=0.40, alpha=0.50, zorder=3)
+    im = ax_b.imshow(ssp_rel, extent=extent, origin="upper", cmap=cmap_dom, vmin=0.0, vmax=100.0, aspect="auto", interpolation="nearest", zorder=4)
+    mdb.boundary.plot(ax=ax_b, color=ps.SCI_INK, lw=0.75, zorder=5)
+    ax_b.set_xlim(w, e); ax_b.set_ylim(s, n)
+    ps.format_lon_lat_ticks(ax_b, lons=(140, 145, 150), lats=(-36, -32, -28), show_x=True, show_y=True)
+    ps.add_geodesic_scalebar(ax_b, lon0=138.85, lat0=-30.15, length_km=300.0, fontsize=5.4, lw=0.95)
+    ps.add_north_arrow(ax_b, x_frac=0.91, y_frac=0.11, size_frac=0.085, fontsize=6.2)
+    ps.add_panel_label(ax_b, "b", x=0.03, y=0.96, fontsize=8.5, halo=True)
+
+    cax = fig.add_axes([0.595, 0.095, 0.375, 0.024])
+    cb = fig.colorbar(im, cax=cax, orientation="horizontal")
+    cb.set_ticks([0, 25, 50, 75, 100])
+    cb.set_ticklabels(["0%\n(GCM)", "25%", "50%\n(equal)", "75%", "100%\n(SSP)"])
+    cb.ax.tick_params(labelsize=6.1, length=2.2, pad=1.8)
+    cb.set_label("Late SSP share of GCM + SSP variance (%)", fontsize=6.6, labelpad=2.0)
+
+    pdf_p, png_p = ps.save_pub_figure(fig, out_dir, stem)
+    plt.close(fig)
+    print(f"[FIG] Saved {pdf_p.name} & {png_p.name} (fonts={ps.audit_pdf_fonts(pdf_p)})", flush=True)
+
+
+def build_fig_s8_otter_mechanics(out_dir=cfg.FIGURES_OUT_DIR, stem="FigS8_otter_mechanics"):
+    """Figure S8: SLGA AWS_max map, OTTER MAD sensitivity, and OTTER vs. CROPWAT + deep perc."""
+    ps.apply_pub_style(font_size=7.2)
+    mdb, states, riv_major = _load_mdb_context()
+
+    with xr.open_dataset(cfg.PROCESSED_DIR / "otter_soil_crop_params_0p05deg.nc") as ds_p:
+        aws_max = ds_p["aws_max_mm"].values.astype(np.float64)
+        lats = ds_p["lat"].values
+        lons = ds_p["lon"].values
+    with xr.open_dataset(cfg.PROCESSED_DIR / "irrigated_area_0p05deg_annual.nc") as ds_a:
+        ia_mean = ds_a["mean_irrigated_area_km2"].values.astype(np.float64)
+    irr_mask = np.isfinite(ia_mean) & (ia_mean > 0) & np.isfinite(aws_max)
+    aws_disp = np.where(irr_mask, aws_max, np.nan)
+    aws_med = float(np.nanmedian(aws_disp))
+
+    mad_df = pd.read_csv(cfg.RESULTS_DIR / "validation_otter_mad_sensitivity_2017_2024.csv")
+    proj = pd.read_csv(cfg.RESULTS_DIR / "projected_seasonal_mdb_2025_2100.csv")
+
+    fig = plt.figure(figsize=(ps.COL_DOUBLE_W, 92.0 * ps.MM))
+    ax_a = fig.add_axes([0.062, 0.265, 0.270, 0.695])
+    ax_b = fig.add_axes([0.405, 0.275, 0.245, 0.680])
+    ax_c = fig.add_axes([0.725, 0.275, 0.220, 0.680])
+
+    # (a) 0.05-deg map of SLGA root-zone AWS_max over irrigated land (earth-ochre YlOrBr, zero red)
+    cmap_soil = plt.get_cmap("YlOrBr").copy()
+    cmap_soil.set_bad(color=ps.NON_IRR_BG, alpha=0.0)
+    extent = (lons.min() - 0.025, lons.max() + 0.025, lats.min() - 0.025, lats.max() + 0.025)
+    w, s, e, n = 138.5, -37.75, 152.5, -24.5
+
+    ax_a.set_facecolor("white")
+    mdb.plot(ax=ax_a, facecolor=ps.NON_IRR_BG, edgecolor="none", zorder=1)
+    states.boundary.plot(ax=ax_a, color="#b8b8b8", lw=0.32, ls="--", zorder=2)
+    riv_major.plot(ax=ax_a, color=ps.RIVER_BLUE, lw=0.35, alpha=0.45, zorder=3)
+    im_s = ax_a.imshow(aws_disp, extent=extent, origin="upper", cmap=cmap_soil, vmin=160.0, vmax=340.0, aspect="auto", interpolation="nearest", zorder=4)
+    mdb.boundary.plot(ax=ax_a, color=ps.SCI_INK, lw=0.70, zorder=5)
+    ax_a.set_xlim(w, e); ax_a.set_ylim(s, n)
+    ps.format_lon_lat_ticks(ax_a, lons=(140, 145, 150), lats=(-36, -32, -28), show_x=True, show_y=True)
+    ax_a.text(
+        0.03, 0.855, f"Median: {aws_med:.1f} mm",
+        transform=ax_a.transAxes, ha="left", va="top", fontsize=5.8,
+        color=ps.SCI_INK,
+        bbox=dict(facecolor="white", edgecolor="#cccccc", lw=0.45, alpha=0.92, pad=1.8),
+        zorder=7,
+    )
+    ps.add_geodesic_scalebar(ax_a, lon0=138.85, lat0=-30.15, length_km=300.0, fontsize=5.2, lw=0.90)
+    ps.add_north_arrow(ax_a, x_frac=0.91, y_frac=0.11, size_frac=0.085, fontsize=6.0)
+    ps.add_panel_label(ax_a, "a", x=0.03, y=0.96, fontsize=8.3, halo=True)
+
+    cax_a = fig.add_axes([0.070, 0.120, 0.254, 0.024])
+    cb_a = fig.colorbar(im_s, cax=cax_a, orientation="horizontal", extend="both")
+    cb_a.set_ticks([180, 220, 260, 300, 340])
+    cb_a.ax.tick_params(labelsize=6.0, length=2.0, pad=1.6)
+    cb_a.set_label(r"SLGA root-zone $\mathrm{AWS}_{\max}$ (mm)", fontsize=6.5, labelpad=2.0)
+
+    # (b) OTTER MAD trigger sensitivity (2017-2024 validation NSE)
+    pred_m = mad_df[mad_df["eta_source"] == "Predicted KG-ET0F"].sort_values("mad_frac")
+    obs_m = mad_df[mad_df["eta_source"] == "Observed CMRSET ETa"].sort_values("mad_frac")
+    ax_b.axvline(0.50, color="#666666", lw=0.85, ls=":", zorder=1)
+    ax_b.plot(pred_m["mad_frac"], pred_m["vol_NSE"], color=ps.SCI_BLUE, lw=1.45, marker="o", ms=4.2, label=r"KG $\mathrm{ET}_{0}\mathrm{F}$ (vol.)")
+    ax_b.plot(pred_m["mad_frac"], pred_m["depth_NSE"], color=ps.SCI_BLUE, lw=1.15, ls="--", marker="s", ms=3.5, label=r"KG $\mathrm{ET}_{0}\mathrm{F}$ (depth)")
+    ax_b.plot(obs_m["mad_frac"], obs_m["vol_NSE"], color=ps.SCI_AQUA, lw=1.45, marker="o", ms=4.2, label=r"Obs. $\mathrm{ET}_{a}$ (vol.)")
+    ax_b.plot(obs_m["mad_frac"], obs_m["depth_NSE"], color=ps.SCI_AQUA, lw=1.15, ls="--", marker="s", ms=3.5, label=r"Obs. $\mathrm{ET}_{a}$ (depth)")
+    ax_b.text(0.515, 0.26, "Default\nMAD = 0.5", fontsize=5.8, color="#444444", ha="left", va="bottom")
+    ax_b.set_xlim(0.25, 1.05)
+    ax_b.set_xticks([0.3, 0.5, 0.7, 1.0])
+    ax_b.set_ylim(0.20, 0.94)
+    ax_b.set_xlabel("MAD irrigation-trigger fraction")
+    ax_b.set_ylabel("Validation NSE (2017-2024)")
+    ax_b.grid(True, axis="y", alpha=0.5)
+    ax_b.spines["top"].set_visible(False)
+    ax_b.spines["right"].set_visible(False)
+    ax_b.legend(loc="upper center", bbox_to_anchor=(0.48, -0.21), ncol=2, frameon=False, fontsize=5.7, columnspacing=0.8, handlelength=1.8)
+    ps.add_panel_label(ax_b, "b", x=0.03, y=0.96, fontsize=8.3)
+
+    # (c) Projected SSP5-8.5 OTTER vs. monthly CROPWAT IWU + declining deep percolation
+    s585 = proj[proj["SSP"] == "SSP5-8.5"].groupby("Season", as_index=False)[["IWU_GL", "IWU_CROPWAT_GL", "DeepPerc_mm"]].mean()
+    s585 = s585.sort_values("Season")
+    r_ot = s585["IWU_GL"].rolling(7, center=True, min_periods=3).mean()
+    r_cw = s585["IWU_CROPWAT_GL"].rolling(7, center=True, min_periods=3).mean()
+    r_dp = s585["DeepPerc_mm"].rolling(11, center=True, min_periods=5).mean()
+
+    l1, = ax_c.plot(s585["Season"], r_cw, color=ps.SCI_ORANGE, lw=1.35, ls="--", label="CROPWAT")
+    l2, = ax_c.plot(s585["Season"], r_ot, color=ps.SCI_BLUE, lw=1.50, label="OTTER")
+    ax_c.set_xlim(2025, 2100)
+    ax_c.set_xticks([2025, 2050, 2075, 2100])
+    ax_c.set_ylim(3100, 4950)
+    ax_c.set_xlabel("Irrigation season (SSP5-8.5)")
+    ax_c.set_ylabel("7-yr rolling IWU (GL)")
+    ax_c.grid(True, axis="y", alpha=0.45)
+    ax_c.spines["top"].set_visible(False)
+
+    ax_c2 = ax_c.twinx()
+    l3, = ax_c2.plot(s585["Season"], r_dp, color=ps.SCI_AQUA, lw=1.15, ls="-.", label="Deep perc.")
+    ax_c2.fill_between(s585["Season"], 0.0, r_dp, color=ps.SCI_AQUA, alpha=0.12)
+    ax_c2.set_ylim(0, 32)
+    ax_c2.set_yticks([0, 10, 20, 30])
+    ax_c2.set_ylabel("11-yr deep perc. (mm)", color="#006b4f", fontsize=6.8)
+    ax_c2.tick_params(axis="y", colors="#006b4f", labelsize=6.2)
+    ax_c2.spines["top"].set_visible(False)
+
+    ax_c.legend(
+        handles=[l2, l1, l3],
+        loc="upper center",
+        bbox_to_anchor=(0.50, -0.21),
+        ncol=2,
+        frameon=False,
+        fontsize=5.7,
+        columnspacing=0.8,
+        handlelength=1.6,
+    )
+    ps.add_panel_label(ax_c, "c", x=0.03, y=0.96, fontsize=8.3)
+
+    pdf_p, png_p = ps.save_pub_figure(fig, out_dir, stem)
+    plt.close(fig)
+    print(f"[FIG] Saved {pdf_p.name} & {png_p.name} (fonts={ps.audit_pdf_fonts(pdf_p)})", flush=True)
+
+
+def build_all_si_figures() -> None:
+    build_fig_s1_harmonisation()
+    build_fig_s2_individual_gcms()
+    build_fig_s3_validation_mk()
+    build_fig_s4_kg_aridification()
+    build_fig_s5_anova_area()
+    build_fig_s7_spatial_anova()
+    build_fig_s8_otter_mechanics()
+
+
+if __name__ == "__main__":
+    build_all_si_figures()

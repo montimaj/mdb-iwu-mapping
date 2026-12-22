@@ -1,0 +1,102 @@
+{
+  "title": "Historical and CMIP6-projected irrigation water use for the Murray-Darling Basin, Australia (2001-2100): Monthly and seasonal gridded datasets, uncertainty decompositions, and code",
+  "upload_type": "dataset",
+  "publication_date": "2026-12-22",
+  "version": "1.0.0",
+  "doi": "10.5281/zenodo.25514394",
+  "access_right": "open",
+  "license": "cc-by-4.0",
+  "creators": [
+    {
+      "name": "Muturi, Jackline W.",
+      "affiliation": "School of Environment & Science and Australian Rivers Institute, Griffith University, Australia"
+    },
+    {
+      "name": "Majumdar, Sayantan",
+      "affiliation": "Division of Hydrologic Sciences, Desert Research Institute, Reno, NV, USA"
+    },
+    {
+      "name": "Onyinkwa, Alfrick O.",
+      "affiliation": "International Water Management Institute, Nairobi, Kenya"
+    },
+    {
+      "name": "Ndehedehe, Christopher E.",
+      "affiliation": "School of Environment & Science and Australian Rivers Institute, Griffith University, Australia"
+    },
+    {
+      "name": "Kennard, Mark J.",
+      "affiliation": "School of Environment & Science and Australian Rivers Institute, Griffith University, Australia"
+    }
+  ],
+  "description": "Harmonised historical (2001-2024) and CMIP6-projected (2025-2100) irrigation water use (IWU) datasets generated with ASCE-EWRI (2005, 2025) Penman-Monteith reference evapotranspiration (openet-refet-gee and refet) and the continuous daily two-layer OTTER v1.0.1 root-zone soil-water balance model, Koppen-Geiger climate-zone stratifications, multi-method ANOVA uncertainty decompositions, phenological sensitivity tables, Cloud-Optimized GeoTIFFs, publication figures, and reproducible Python pipeline code for the Murray-Darling Basin, Australia. Dual-licence notice: derived harmonised datasets in this Zenodo deposit are licensed under CC-BY-4.0, while the bundled source code is licensed under the Apache License 2.0 (see LICENSE and NOTICE). Third-party upstream inputs (SILO, CMRSET Landsat v2.2, CSIRO Collection 73785, CSIRO SLGA soils, MERIT DEM, NASA NEX-GDDP-CMIP6, Beck et al. 2023 Koppen-Geiger maps, FAO HWSD v2 AWC, HydroSHEDS, and HydroRIVERS) are not redistributed raw and retain their providers' licences and attributions (see DATA_README.md and MANIFEST.md).",
+  "keywords": [
+    "irrigation water use",
+    "soil water balance",
+    "OTTER",
+    "Murray-Darling Basin",
+    "CMIP6",
+    "evapotranspiration fraction",
+    "Koppen-Geiger",
+    "climate uncertainty",
+    "ANOVA",
+    "water management",
+    "Australia"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/montimaj/mdb-iwu-mapping",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "10.25919/te6k-s377",
+      "relation": "isDerivedFrom",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.7917/OFSG3345",
+      "relation": "isDerivedFrom",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.1038/s41597-023-02549-6",
+      "relation": "isDerivedFrom",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.5281/zenodo.18201619",
+      "relation": "cites",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.1029/2026EF009796",
+      "relation": "cites",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.2139/ssrn.6986440",
+      "relation": "cites",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.1071/SR15191",
+      "relation": "isDerivedFrom",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.1002/2017GL072874",
+      "relation": "isDerivedFrom",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.1061/9780784408056",
+      "relation": "cites",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.1061/JIDEDH.IRENG-10491",
+      "relation": "cites",
+      "scheme": "doi"
+    }
+  ]
+}

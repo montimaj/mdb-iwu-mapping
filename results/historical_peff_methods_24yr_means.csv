@@ -1,0 +1,7 @@
+method,mean_24yr_peff_mm,diff_vs_otter_mm,diff_vs_otter_pct
+"OTTER (daily 2-layer, SLGA)",294.29,0.0,0.0
+FAO CROPWAT,308.99,14.7,5.0
+Fixed 70%,251.69,-42.59,-14.47
+FAO/AGLW,165.03,-129.25,-43.92
+USDA-SCS (76.2 mm),227.88,-66.4,-22.56
+USDA-SCS (FAO HWSD v2 AWC),224.1,-70.19,-23.85

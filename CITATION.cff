@@ -1,0 +1,54 @@
+cff-version: 1.2.0
+message: "If you use this software or the accompanying harmonised Murray-Darling Basin irrigation water use dataset, please cite both the Zenodo archive and the associated Journal of Environmental Management manuscript."
+title: "Historical and CMIP6-projected irrigation water use for the Murray-Darling Basin, Australia (2001-2100): Monthly and seasonal gridded datasets, uncertainty decompositions, and code"
+type: software
+version: "1.0.0"
+date-released: "2026-12-22"
+doi: "10.5281/zenodo.25514394"
+url: "https://github.com/montimaj/mdb-iwu-mapping"
+repository-code: "https://github.com/montimaj/mdb-iwu-mapping"
+license: Apache-2.0
+authors:
+  - family-names: "Muturi"
+    given-names: "Jackline W."
+    affiliation: "School of Environment & Science and Australian Rivers Institute, Griffith University, Australia"
+    email: "jackline.muturi@griffithuni.edu.au"
+  - family-names: "Majumdar"
+    given-names: "Sayantan"
+    affiliation: "Division of Hydrologic Sciences, Desert Research Institute, Reno, NV, USA"
+  - family-names: "Onyinkwa"
+    given-names: "Alfrick O."
+    affiliation: "International Water Management Institute, Nairobi, Kenya"
+  - family-names: "Ndehedehe"
+    given-names: "Christopher E."
+    affiliation: "School of Environment & Science and Australian Rivers Institute, Griffith University, Australia"
+  - family-names: "Kennard"
+    given-names: "Mark J."
+    affiliation: "School of Environment & Science and Australian Rivers Institute, Griffith University, Australia"
+keywords:
+  - irrigation water use
+  - soil water balance
+  - OTTER
+  - evapotranspiration fraction
+  - CMIP6 uncertainty
+  - Koppen-Geiger climate zones
+  - drought fallowing
+  - water markets
+  - Murray-Darling Basin
+  - Australia
+preferred-citation:
+  type: article
+  title: "Quantifying climate uncertainty and cropping-shift sensitivity in long-term irrigation water use to support water management in semi-arid basins"
+  authors:
+    - family-names: "Muturi"
+      given-names: "Jackline W."
+    - family-names: "Majumdar"
+      given-names: "Sayantan"
+    - family-names: "Onyinkwa"
+      given-names: "Alfrick O."
+    - family-names: "Ndehedehe"
+      given-names: "Christopher E."
+    - family-names: "Kennard"
+      given-names: "Mark J."
+  journal: "Journal of Environmental Management"
+  status: "in-preparation"
