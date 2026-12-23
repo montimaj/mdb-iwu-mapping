@@ -75,12 +75,16 @@ python3 -m src.run_all --with-fetch --with-figures
 python3 -m src.assemble_zenodo
 ```
 
+## Public Google Earth Engine Assets and Explorer App
+
+The full 2001-2100 multi-resolution OTTER dataset is published as **129 public Earth Engine assets** (`all_users_can_read: true`) under Cloud Project `irrigation-status-474718` (`projects/irrigation-status-474718/assets/mdb_iwu/`), covering `historical_seasonal_0p05deg` (24 images), `historical_monthly_clim_0p05deg` (8 images), `projected_period_summary_0p25deg` (12 images), `projected_seasonal_0p25deg` (76 images), five static rasters (`static_historical_context_0p05deg`, `anova_uncertainty_0p25deg`, `koppen_geiger_1km`, `modal_phenology_mdb_500m`, `modal_phenology_griffith_30m`), and four FeatureCollections (`mdb_boundary`, `griffith_leeton_bbox`, `basin_summary_seasonal`, `basin_summary_periods_anova`). See [`src/gee/README.md`](src/gee/README.md) for the full band schema and interactive Explorer App (`src/gee/mdb_iwu_explorer.js`) publishing steps.
+
 ## Project Structure
 
 ```text
 mdb-iwu-mapping/
 ├── README.md                          # Project overview, verified headline results, quickstart
-├── METHODS.md                         # Complete method of record (equations, OTTER, QDM, ANOVA)
+├── METHODS.md                         # Complete method of record (equations, OTTER, quantile mapping, ANOVA)
 ├── DATA_README.md                     # Standalone Zenodo v1.0.0 README & upstream licence audit
 ├── MANIFEST.md                        # Zenodo deposit bundle inventory & governing licences
 ├── CHANGELOG.md                       # Release changelog (v1.0.0)
@@ -112,7 +116,7 @@ mdb-iwu-mapping/
 │   │   └── mdb_iwu_explorer.js        # Interactive GEE Explorer App (5 modes, Swipe Compare, charts)
 │   ├── spatial_harmonise.py           # Exact WGS-84 geodesic aggregation, SLGA OTTER params, & KG shifts
 │   ├── historical_validation.py       # 12-mo ET0F, MK/Friedman tests, OTTER + 6-method validation, MAD check
-│   ├── silo_harmonise.py              # 12-month ensemble-pooled SILO QDM for ASCE-PM ET0 and rainfall
+│   ├── silo_harmonise.py              # 12-month ensemble-pooled SILO quantile harmonisation for ASCE-PM ET0 and rainfall
 │   ├── run_projections.py             # Continuous 2023-2100 daily OTTER projections, ANOVA, Fp, cubes & COGs
 │   ├── run_all.py                     # Single-entry-point end-to-end orchestrator
 │   └── assemble_zenodo.py             # Zenodo v1.0.0 release bundler & SHA-256 manifest builder

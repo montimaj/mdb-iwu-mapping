@@ -163,6 +163,14 @@ def assemble_zenodo() -> None:
 - **NetCDF Variables (`projected_spatial_period_maps.nc`):** `ens_mean_iwu_gl` (GL/cell), `ens_mean_iwr_mm` (mm), `ens_delta_iwu_gl` (GL change vs. Early 2025-2050), `ens_delta_iwu_pct` (% change), `gcm_sign_agreement` (integer `0..8` count of GCMs agreeing with ensemble-mean sign), `irrigated_area_24yr_km2` (km2/cell).
 - **COG Bands (`cogs_seasonal.zip`, 7 bands per SSP GeoTIFF):** Band 1 `Early_2025_2050_IWU_GL`, Band 2 `Middle_2051_2075_IWU_GL`, Band 3 `Late_2076_2100_IWU_GL`, Band 4 `Middle_minus_Early_IWU_GL`, Band 5 `Late_minus_Early_IWU_GL`, Band 6 `Middle_GCM_Sign_Agreement_of_8`, Band 7 `Late_GCM_Sign_Agreement_of_8`.
 - **NoData (COGs):** `-9999.0` (float32, deflate-compressed tiled Cloud-Optimized GeoTIFFs).
+
+## Public Google Earth Engine Assets (`projects/irrigation-status-474718/assets/mdb_iwu`)
+
+All 129 assets (125 images + 4 tables across 13 top-level paths) are publicly readable (`all_users_can_read: true`) with native band names preserved via `ee.data.startIngestion` and power the Explorer App in `code_v1.0.0.zip` (`src/gee/mdb_iwu_explorer.js`):
+
+- **ImageCollections:** `historical_seasonal_0p05deg` (24 images, 0.05 deg, 11 bands), `historical_monthly_clim_0p05deg` (8 images, 0.05 deg, 8 bands), `projected_period_summary_0p25deg` (12 images, 0.25 deg, 16 bands), `projected_seasonal_0p25deg` (76 images, 0.25 deg, 20 bands).
+- **Static Images:** `static_historical_context_0p05deg` (0.05 deg), `anova_uncertainty_0p25deg` (0.25 deg), `koppen_geiger_1km` (1 km), `modal_phenology_mdb_500m` (~500 m), `modal_phenology_griffith_30m` (30 m).
+- **FeatureCollections:** `mdb_boundary`, `griffith_leeton_bbox`, `basin_summary_seasonal` (404 rows), `basin_summary_periods_anova` (15 rows).
 """
     assert "\u2014" not in dd_md
     dd_p = ZDIR / "DATA_DICTIONARY.md"

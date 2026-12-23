@@ -49,7 +49,23 @@ No raw third-party datasets are redistributed in this archive. Users can reprodu
 
 ---
 
-## 3. Contents and Verification
+## 3. Public Google Earth Engine Assets and Interactive Explorer App
+
+The complete multi-resolution OTTER dataset (2001-2100) is mirrored as **129 public Google Earth Engine assets** (125 images and 4 vector/summary tables across 13 top-level entries, all configured with `all_users_can_read: true`) under Cloud Project `irrigation-status-474718`:
+
+- **Asset root:** `projects/irrigation-status-474718/assets/mdb_iwu`
+- **ImageCollections:**
+  - `historical_seasonal_0p05deg` (24 seasonal images, 2001-2024, 0.05 deg, 11 bands: `iwu_gl`, `iwr_mm`, `ref_iwu_gl`, `ref_iwr_mm`, `bias_iwu_gl`, `eta_mm`, `et0_mm`, `rain_mm`, `peff_mm`, `etof`, `irrigated_area_km2`)
+  - `historical_monthly_clim_0p05deg` (8 Sep-Apr climatology images, 0.05 deg, 8 bands)
+  - `projected_period_summary_0p25deg` (12 period x SSP images, 0.25 deg, 16 bands including `iwu_gl`, `iwu_sd_gl`, `delta_iwu_gl`, `delta_iwu_pct`, `sign_agree`, phenology `Fp`, and `+/-10%` area bounds)
+  - `projected_seasonal_0p25deg` (76 seasonal ensemble images, 2025-2100, 0.25 deg, 20 bands across all 4 SSPs)
+- **Static rasters:** `static_historical_context_0p05deg` (0.05 deg), `anova_uncertainty_0p25deg` (0.25 deg), `koppen_geiger_1km` (1 km), `modal_phenology_mdb_500m` (~500 m), `modal_phenology_griffith_30m` (30 m)
+- **Vector and summary FeatureCollections:** `mdb_boundary`, `griffith_leeton_bbox`, `basin_summary_seasonal` (404 rows), `basin_summary_periods_anova` (15 rows)
+- **Interactive Explorer App:** `src/gee/mdb_iwu_explorer.js` (bundled in `code_v1.0.0.zip` and documented in `src/gee/README.md`) provides five exploration modes, Linked Split-Map Swipe comparisons, Basin/KG dashboards, and click-anywhere pixel charts.
+
+---
+
+## 4. Contents and Verification
 
 See `MANIFEST.md` and `DATA_DICTIONARY.md` for exact file counts, schemas, sizes, and `SHA256SUMS.txt` cryptographic checksums. Verify bundle integrity locally with:
 

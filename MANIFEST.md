@@ -6,7 +6,7 @@
 
 | Top-Level File | Inner Files | Size | License | Contents |
 | :--- | ---: | ---: | :--- | :--- |
-| `DATA_README.md` | 1 | 6.5 KB | CC-BY-4.0 | Standalone Zenodo record documentation & upstream license audit |
+| `DATA_README.md` | 1 | 8.2 KB | CC-BY-4.0 | Standalone Zenodo record documentation & upstream license audit |
 | `METHODS.md` | 1 | 12.1 KB | CC-BY-4.0 | Full method of record (equations, OTTER soil-water balance, harmonisation) |
 | `CITATION.cff` | 1 | 2.3 KB | Apache-2.0 | Machine-readable citation metadata (v1.0.0) |
 | `LICENSE` | 1 | 10.5 KB | Apache-2.0 | Apache License 2.0 governing bundled Python and Earth Engine code |
@@ -22,7 +22,7 @@
 | `cogs_seasonal.zip` | 4 | 73.3 KB | CC-BY-4.0 | Cloud-Optimized GeoTIFFs (0.25 deg) of Early/Middle/Late IWU, changes, and GCM sign agreement per SSP |
 | `figures.zip` | 43 | 42.13 MB | CC-BY-4.0 | All 21 publication figures (Arial Type 42 vector PDFs + 600 DPI PNGs; 300 DPI GA) and CAPTIONS.md |
 | `evidence_tables.zip` | 24 | 3.03 MB | CC-BY-4.0 | Validation tables, Jensen decomposition, SILO QDM diagnostics & params, KG transitions, and TABLES_SUMMARY.md |
-| `code_v1.0.0.zip` | 55 | 394.5 KB | Apache-2.0 | Reproducible Python pipeline, figure scripts, pytest suite, environment files, and MDBA MDB shapefile |
-| `DATA_DICTIONARY.md` | 1 | 3.1 KB | CC-BY-4.0 | Variable definitions, units, CRS, and NoData conventions |
+| `code_v1.0.0.zip` | 55 | 395.9 KB | Apache-2.0 | Reproducible Python pipeline, figure scripts, pytest suite, environment files, and MDBA MDB shapefile |
+| `DATA_DICTIONARY.md` | 1 | 4.0 KB | CC-BY-4.0 | Variable definitions, units, CRS, and NoData conventions |
 | `MANIFEST.md` | 1 | auto | CC-BY-4.0 | This bundle inventory and license manifest |
 | `SHA256SUMS.txt` | 1 | auto | CC-BY-4.0 | SHA-256 cryptographic checksums for all deposit files |
