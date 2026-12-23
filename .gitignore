@@ -277,6 +277,7 @@ data/geotiffs/
 **/Seasonal Results.csv
 figures/data/
 figures/output/Graphical_Abstract_preview_500x200.png
+src/gee/institute_logos_sidebar.png
 zenodo_release/
 zenodo_description.html
 

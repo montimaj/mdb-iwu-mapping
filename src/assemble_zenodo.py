@@ -127,6 +127,7 @@ def assemble_zenodo() -> None:
                 or rel.startswith("figures/data/")
                 or rel.startswith("figures/output/")
                 or rel in ("figures/CAPTIONS.md", "figures/generate_captions.py")
+                or p.name.startswith("institute_logos")
             ):
                 continue
             code_pairs.append((p, rel))

@@ -155,15 +155,13 @@ Muturi, J. W., Majumdar, S., Onyinkwa, A. O., Ndehedehe, C. E., & Kennard, M. J.
 
 See [`DATA_README.md`](DATA_README.md) and [`MANIFEST.md`](MANIFEST.md) for the complete upstream licence audit, dual-licence carve-out (`CC-BY-4.0` for derived outputs; `Apache-2.0` for bundled code, see `LICENSE` and `NOTICE`), and explicit non-redistribution exclusions (HydroSHEDS/HydroRIVERS and raw NASA/CSIRO/SILO/SLGA/CMRSET inputs).
 
-## Authors
-
-- **Jackline W. Muturi** (Griffith University)
-- **Sayantan Majumdar** (Desert Research Institute)
-- **Alfrick O. Onyinkwa** (International Water Management Institute)
-- **Christopher E. Ndehedehe** (Griffith University)
-- **Mark J. Kennard** (Griffith University)
-
 ## Licence
 
 - **Source code:** [Apache License 2.0](LICENSE) (see [NOTICE](NOTICE))
 - **Derived harmonised datasets and figures (Zenodo release):** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+---
+
+<p align="center">
+  <img src="src/gee/institute_logos_wide.png" alt="Participating institutions: Griffith University, Desert Research Institute (DRI), and International Water Management Institute (IWMI)" width="780">
+</p>

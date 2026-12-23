@@ -435,10 +435,12 @@ var sidebar = ui.Panel({
 var banner = ui.Panel({
   widgets: [
     ui.Label('MDB Irrigation Water Use Explorer', {
-      fontWeight: 'bold', fontSize: '17px', color: '#ffffff', margin: '0'
+      fontWeight: 'bold', fontSize: '17px', color: '#ffffff',
+      backgroundColor: ACCENT, margin: '0'
     }),
     ui.Label('Murray-Darling Basin (2001-2100)  |  SILO-Harmonised CMIP6 and CSIRO Atlas', {
-      fontSize: '11px', color: '#e6fffa', margin: '2px 0 0 0'
+      fontSize: '11px', color: '#e6fffa',
+      backgroundColor: ACCENT, margin: '2px 0 0 0'
     })
   ],
   style: {backgroundColor: ACCENT, padding: '10px 12px', margin: '0 0 8px 0'}
@@ -491,9 +493,14 @@ var swipeSelect = ui.Select({
     renderSwipe();
   }
 });
-var swipeHint = note('Drag the central curtain left and right to compare layers directly.');
+var swipeHint = ui.Label('Drag the central curtain left and right to compare layers directly.', {
+  fontSize: '11px', color: MUTED, backgroundColor: '#f0fdfa', margin: '2px 0 6px 0'
+});
+var swipeHeading = ui.Label('Split-Map Comparison Preset', {
+  fontSize: '11px', color: MUTED, backgroundColor: '#f0fdfa', margin: '4px 0 1px 0'
+});
 var swipeControlsPanel = ui.Panel({
-  widgets: [sublabel('Split-Map Comparison Preset'), swipeSelect, swipeHint],
+  widgets: [swipeHeading, swipeSelect, swipeHint],
   style: {shown: false, backgroundColor: '#f0fdfa', padding: '6px 8px', margin: '6px 0 2px 0', border: '1px solid #99f6e4'}
 });
 sidebar.add(swipeControlsPanel);
@@ -866,7 +873,10 @@ var rangeTicket = 0;
 
 function updateContinuousLegend(titleText, unitText, vis, activeImg, scaleMeters) {
   legendPanel.clear();
-  legendPanel.add(ui.Label(titleText, {fontWeight: 'bold', fontSize: '11.5px', color: INK, margin: '0 0 4px 0'}));
+  legendPanel.add(ui.Label(titleText, {
+    fontWeight: 'bold', fontSize: '11.5px', color: INK,
+    backgroundColor: 'rgba(0, 0, 0, 0)', margin: '0 0 4px 0'
+  }));
   var bar = ui.Thumbnail({
     image: ee.Image.pixelLonLat().select('longitude'),
     params: {bbox: [0, 0, 1, 0.1], dimensions: '210x12', format: 'png',
@@ -877,13 +887,15 @@ function updateContinuousLegend(titleText, unitText, vis, activeImg, scaleMeters
   var loTxt = '' + tidy(vis.min);
   var hiTxt = (vis.min < 0 && vis.max > 0 ? '+' : '') + tidy(vis.max);
   var ticks = ui.Panel([
-    ui.Label(loTxt, {fontSize: '10px', color: INK, margin: '0'}),
-    ui.Label(unitText, {fontSize: '10px', color: MUTED, margin: '0', textAlign: 'center', stretch: 'horizontal'}),
-    ui.Label(hiTxt, {fontSize: '10px', color: INK, margin: '0'})
-  ], ui.Panel.Layout.flow('horizontal'), {stretch: 'horizontal'});
+    ui.Label(loTxt, {fontSize: '10px', color: INK, backgroundColor: 'rgba(0, 0, 0, 0)', margin: '0'}),
+    ui.Label(unitText, {fontSize: '10px', color: MUTED, backgroundColor: 'rgba(0, 0, 0, 0)', margin: '0', textAlign: 'center', stretch: 'horizontal'}),
+    ui.Label(hiTxt, {fontSize: '10px', color: INK, backgroundColor: 'rgba(0, 0, 0, 0)', margin: '0'})
+  ], ui.Panel.Layout.flow('horizontal'), {stretch: 'horizontal', backgroundColor: 'rgba(0, 0, 0, 0)'});
   legendPanel.add(ticks);
 
-  var rangeLbl = ui.Label('Measuring data range...', {fontSize: '9.5px', color: MUTED, margin: '3px 0 0 0'});
+  var rangeLbl = ui.Label('Measuring data range...', {
+    fontSize: '9.5px', color: MUTED, backgroundColor: 'rgba(0, 0, 0, 0)', margin: '3px 0 0 0'
+  });
   legendPanel.add(rangeLbl);
 
   var mine = ++rangeTicket;
@@ -919,16 +931,25 @@ function updateContinuousLegend(titleText, unitText, vis, activeImg, scaleMeters
 
 function updateCategoricalLegend(titleText, items, footnoteText) {
   legendPanel.clear();
-  legendPanel.add(ui.Label(titleText, {fontWeight: 'bold', fontSize: '11.5px', color: INK, margin: '0 0 4px 0'}));
+  legendPanel.add(ui.Label(titleText, {
+    fontWeight: 'bold', fontSize: '11.5px', color: INK,
+    backgroundColor: 'rgba(0, 0, 0, 0)', margin: '0 0 4px 0'
+  }));
   items.forEach(function (it) {
     var swatch = ui.Label('', {
       backgroundColor: it.color, padding: '6px', margin: '2px 6px 2px 0', border: '1px solid #94a3b8'
     });
-    var txt = ui.Label(it.label, {fontSize: '10.5px', color: INK, margin: '1px 0'});
-    legendPanel.add(ui.Panel([swatch, txt], ui.Panel.Layout.flow('horizontal')));
+    var txt = ui.Label(it.label, {
+      fontSize: '10.5px', color: INK, backgroundColor: 'rgba(0, 0, 0, 0)', margin: '1px 0'
+    });
+    legendPanel.add(ui.Panel([swatch, txt], ui.Panel.Layout.flow('horizontal'), {
+      backgroundColor: 'rgba(0, 0, 0, 0)'
+    }));
   });
   if (footnoteText) {
-    legendPanel.add(ui.Label(footnoteText, {fontSize: '9.5px', color: MUTED, margin: '4px 0 0 0'}));
+    legendPanel.add(ui.Label(footnoteText, {
+      fontSize: '9.5px', color: MUTED, backgroundColor: 'rgba(0, 0, 0, 0)', margin: '4px 0 0 0'
+    }));
   }
 }
 
@@ -1333,7 +1354,7 @@ mainMap.onClick(function (coords) {
         return ui.Label(ln, {
           fontSize: idx === 0 ? '11.5px' : '10.5px',
           fontWeight: idx === 0 ? 'bold' : 'normal',
-          color: INK, margin: '1px 0'
+          color: INK, backgroundColor: PANELBG, margin: '1px 0'
         });
       }),
       style: {backgroundColor: PANELBG, padding: '6px 8px', border: '1px solid ' + BORDER, margin: '2px 0 6px 0'}
