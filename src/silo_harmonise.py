@@ -229,7 +229,10 @@ def apply_qdm_field(
     kg_zone_idx_2d: np.ndarray,
     is_precip: bool = False,
 ) -> np.ndarray:
-    """Apply cell-mean anchored + KG-zone multiplicative QDM (Cannon et al., 2015)."""
+    """Apply cell-mean-anchored KG-zone empirical quantile mapping with
+    multiplicative tail-ratio preservation beyond historical bounds
+    (following the tail-preserving principle of Cannon et al., 2015).
+    """
     out = np.full_like(x_fut, np.nan, dtype=np.float64)
     silo_mean = gcm_hist_mean * cell_scale_ratio
     valid = np.isfinite(x_fut) & np.isfinite(silo_mean) & (gcm_hist_mean > 0) & (kg_zone_idx_2d >= 0)
@@ -274,7 +277,7 @@ def fit_and_verify_silo_harmonisation() -> None:
 
     print("[HARMONISE] Aggregating 12-month daily SILO reference (2000-2024) to 0.25 deg...", flush=True)
     ds_silo = _build_silo_reference_025_all12()
-    print("[HARMONISE] Aggregating 12-month daily GEE NEX-GDDP-CMIP6 overlap (2000-2024)...", flush=True)
+    print("[HARMONISE] Aggregating 12-month daily ASCE-PM NEX-GDDP-CMIP6 overlap (2000-2024)...", flush=True)
     ds_gcm = _build_cmip6_overlap_monthly_all12()
 
     with xr.open_dataset(proc_dir / "irrigated_area_0p25deg_annual.nc") as ds_area:

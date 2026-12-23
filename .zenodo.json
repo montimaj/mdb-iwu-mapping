@@ -1,7 +1,7 @@
 {
   "title": "Historical and CMIP6-projected irrigation water use for the Murray-Darling Basin, Australia (2001-2100): Monthly and seasonal gridded datasets, uncertainty decompositions, and code",
   "upload_type": "dataset",
-  "publication_date": "2026-12-22",
+  "publication_date": "2027-01-01",
   "version": "1.0.0",
   "doi": "10.5281/zenodo.25514394",
   "access_right": "open",
@@ -95,6 +95,11 @@
     },
     {
       "identifier": "10.1061/JIDEDH.IRENG-10491",
+      "relation": "cites",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.1016/j.rse.2017.06.031",
       "relation": "cites",
       "scheme": "doi"
     }

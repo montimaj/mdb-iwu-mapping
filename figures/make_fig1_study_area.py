@@ -125,7 +125,7 @@ def build_fig1(out_dir=cfg.FIGURES_OUT_DIR, stem="Fig1_study_area"):
     # Australia locator inset (panel b) tucked cleanly in top-left empty NW corner of panel (a)
     ax_b = fig.add_axes([0.068, 0.745, 0.148, 0.210])
     # Resolution-gap inset inside panel (c) (top-left empty NW corner outside MDB)
-    ax_ins = fig.add_axes([0.556, 0.745, 0.165, 0.210])
+    ax_ins = fig.add_axes([0.554, 0.760, 0.142, 0.188])
 
     w, s, e, n = MAP_BOUNDS
     gl_w, gl_s, gl_e, gl_n = cfg.GRIFFITH_LEETON_BOUNDS_4326
@@ -171,11 +171,11 @@ def build_fig1(out_dir=cfg.FIGURES_OUT_DIR, stem="Fig1_study_area"):
         zorder=9,
     )
 
-    # Key river labels & state abbreviations
+    # Key river labels & state abbreviations (placed cleanly with zero overlap)
     for lon_t, lat_t, txt, rot in [
         (144.3, -30.5, "Darling R.", 36),
-        (142.8, -34.35, "Murray R.", -8),
-        (144.1, -34.55, "Murrumbidgee R.", 12),
+        (141.5, -34.15, "Murray R.", -8),
+        (144.8, -34.25, "Murrumbidgee R.", 10),
         (145.6, -36.55, "Goulburn R.", 0),
     ]:
         ax_a.text(
@@ -193,9 +193,9 @@ def build_fig1(out_dir=cfg.FIGURES_OUT_DIR, stem="Fig1_study_area"):
             ha="center", va="center", path_effects=ps.TEXT_HALO, zorder=8,
         )
 
+    ps.format_lon_lat_ticks(ax_a, lons=(140, 145, 150), lats=(-36, -32, -28))
     ax_a.set_xlim(w, e)
     ax_a.set_ylim(s, n)
-    ps.format_lon_lat_ticks(ax_a, lons=(140, 145, 150), lats=(-36, -32, -28, -24))
     ps.add_geodesic_scalebar(ax_a, lon0=138.80, lat0=-37.45, length_km=200, fontsize=6.2)
     ps.add_north_arrow(ax_a, x_frac=0.92, y_frac=0.17, size_frac=0.075, fontsize=7.0)
     ps.add_panel_label(ax_a, "a", x=0.40, y=0.965, halo=True)
@@ -254,11 +254,6 @@ def build_fig1(out_dir=cfg.FIGURES_OUT_DIR, stem="Fig1_study_area"):
     norm_kg = BoundaryNorm(np.arange(-0.5, 7.5, 1.0), kg_cmap.N)
     ax_c.imshow(kg_disp, extent=kg_ext, origin="upper", cmap=kg_cmap, norm=norm_kg, alpha=0.82, aspect="auto", zorder=1)
     # Overlay light semi-transparent mask outside MDB so basin climate pops
-    outer_box = gpd.GeoDataFrame(
-        geometry=[
-            gpd.points_from_xy([w], [s]).buffer(0)[0]
-        ], crs=4326
-    )
     from shapely.geometry import box as sbox
     frame_poly = gpd.GeoDataFrame(geometry=[sbox(w - 1, s - 1, e + 1, n + 1)], crs=4326)
     outside = gpd.overlay(frame_poly, mdb, how="difference")
@@ -282,9 +277,9 @@ def build_fig1(out_dir=cfg.FIGURES_OUT_DIR, stem="Fig1_study_area"):
             fill=False, edgecolor="#c1272d", lw=1.15, zorder=6,
         )
     )
+    ps.format_lon_lat_ticks(ax_c, lons=(140, 145, 150), lats=(-36, -32, -28), show_y=False)
     ax_c.set_xlim(w, e)
     ax_c.set_ylim(s, n)
-    ps.format_lon_lat_ticks(ax_c, lons=(140, 145, 150), lats=(-36, -32, -28, -24), show_y=False)
     ps.add_panel_label(ax_c, "c", x=0.91, y=0.965, halo=True)
 
     leg_c = [
@@ -328,10 +323,17 @@ def build_fig1(out_dir=cfg.FIGURES_OUT_DIR, stem="Fig1_study_area"):
         sp.set_edgecolor("#c1272d")
     ax_ins.text(
         0.5, 0.96, "30 m | 5 km | 0.25°", transform=ax_ins.transAxes,
-        ha="center", va="top", fontsize=5.8, fontweight="bold", color=ps.SCI_INK,
+        ha="center", va="top", fontsize=5.6, fontweight="bold", color=ps.SCI_INK,
         bbox=dict(facecolor="white", edgecolor="none", alpha=0.85, pad=1.0),
         zorder=6,
     )
+    from matplotlib.patches import ConnectionPatch
+    con = ConnectionPatch(
+        xyA=(gl_w, gl_n), coordsA=ax_c.transData,
+        xyB=(146.50, -34.75), coordsB=ax_ins.transData,
+        color="#c1272d", lw=0.75, ls="--", alpha=0.85, zorder=7,
+    )
+    fig.add_artist(con)
 
     pdf_p, png_p = ps.save_pub_figure(fig, out_dir, stem)
     plt.close(fig)

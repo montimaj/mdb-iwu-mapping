@@ -176,9 +176,9 @@ def do_wb_interp(
     for i in range(num_steps):
         pr = float(pr_ts[i])
         et = float(et_work[i])
-        if pr < 0.0:
+        if not (pr >= 0.0):
             pr = 0.0
-        if et < 0.0:
+        if not (et >= 0.0):
             et = 0.0
 
         aws_u_i = float(aws_u_ts[i])

@@ -45,7 +45,6 @@ import xarray as xr
 
 from src import climate_math as cm
 from src import config as cfg
-from src.silo_harmonise import apply_qdm_field
 from src.spatial_harmonise import (
     CMIP_H,
     CMIP_N,
@@ -64,17 +63,19 @@ SILO_RES = 0.05
 # Aridity/warmth rank for Beck et al. (2023) Koppen-Geiger codes present in MDB
 # Higher rank = warmer and/or drier (for aridification shift flagging)
 KG_ARIDITY_RANK: Dict[int, int] = {
-    15: 1,  # Cfb (temperate oceanic)
-    9: 2,   # Csb (warm-summer Mediterranean)
-    12: 2,  # Cwb
-    14: 3,  # Cfa (humid subtropical)
-    11: 3,  # Cwa
-    8: 4,   # Csa (hot-summer Mediterranean)
-    7: 5,   # BSk (cold semi-arid)
-    6: 6,   # BSh (hot semi-arid)
-    5: 7,   # BWk (cold desert)
-    4: 8,   # BWh (hot desert)
-    3: 4,   # Aw
+    27: 1,  # Dfc (subarctic alpine)
+    26: 2,  # Dfb (warm-summer continental)
+    15: 3,  # Cfb (temperate oceanic)
+    9: 4,   # Csb (warm-summer Mediterranean)
+    12: 4,  # Cwb
+    14: 5,  # Cfa (humid subtropical)
+    11: 5,  # Cwa
+    8: 6,   # Csa (hot-summer Mediterranean)
+    7: 7,   # BSk (cold semi-arid)
+    6: 8,   # BSh (hot semi-arid)
+    5: 9,   # BWk (cold desert)
+    4: 10,  # BWh (hot desert)
+    3: 6,   # Aw
 }
 
 
@@ -1002,6 +1003,9 @@ def build_vector_and_summary_tables(
         ]
     ].copy()
     anova_clean["region_key"] = anova_clean["Region"].str.replace(":", "_", regex=False)
+    anova_clean["period_order"] = anova_clean["Period"].map(
+        lambda p: 1 if str(p).startswith("Early") else (2 if str(p).startswith("Middle") else 3)
+    )
     anova_csv = vec_dir / "basin_summary_periods_anova.csv"
     anova_clean.to_csv(anova_csv, index=False)
     manifest["tables"].append(
@@ -1021,7 +1025,7 @@ def export_all_gee_assets() -> Path:
     asset_root = cfg.GEE_ASSET_ROOT
 
     manifest: Dict[str, object] = {
-        "project": cfg.EE_PROJECT_FALLBACK,
+        "project": cfg.resolve_ee_project(),
         "gcs_bucket": cfg.GCS_STAGING_BUCKET,
         "asset_root": asset_root,
         "collections": [],

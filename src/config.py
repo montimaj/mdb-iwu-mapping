@@ -27,7 +27,6 @@ FIGURES_OUT_DIR = FIGURES_DIR / "output"
 MDB_BOUNDARY_SHP = DATA_DIR / "MDB_shapefile" / "mdb_boundary.shp"
 SILO_DAILY_DIR = RAW_DIR / "silo_mdb_daily"
 SLGA_SOILS_DIR = RAW_DIR / "slga_soils"
-CMIP6_DAILY_GEE_DIR = RAW_DIR / "nex_gddp_daily_gee"
 CMIP6_DAILY_ASCE_DIR = RAW_DIR / "nex_gddp_daily_asce_pm"
 MERIT_ELEV_025_NC = PROCESSED_DIR / "mdb_merit_elev_0p25deg.nc"
 GEE_MERIT_DEM_ASSET = "MERIT/DEM/v1_0_3"
@@ -35,7 +34,7 @@ GEE_MERIT_DEM_ASSET = "MERIT/DEM/v1_0_3"
 # Bounding boxes (west, south, east, north) in EPSG:4326
 # Snapped slightly outside MDB_BOUNDARY_SHP (138.57..152.49E, -37.68..-24.59S)
 MDB_BOUNDS_4326: Tuple[float, float, float, float] = (138.5, -37.75, 152.5, -24.5)
-# Griffith-Leeton sub-region in the Murrumbidgee catchment (manuscript Fig. 2)
+# Griffith-Leeton sub-region in the Murrumbidgee catchment (manuscript Figs. 1 & 4)
 GRIFFITH_LEETON_BOUNDS_4326: Tuple[float, float, float, float] = (145.3, -35.1, 146.7, -34.1)
 
 # Equal-area CRS for Australian area computations (GDA2020 / Australian Albers)

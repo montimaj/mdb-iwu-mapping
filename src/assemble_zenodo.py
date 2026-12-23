@@ -81,12 +81,14 @@ def assemble_zenodo() -> None:
     n_cog = _zip_files(ZDIR / "cogs_seasonal.zip", [(p, p.name) for p in cog_files])
     manifest_rows.append(("cogs_seasonal.zip", n_cog, (ZDIR / "cogs_seasonal.zip").stat().st_size, "CC-BY-4.0", "Cloud-Optimized GeoTIFFs (0.25 deg) of Early/Middle/Late IWU, changes, and GCM sign agreement per SSP"))
 
-    # (b) Publication figures (all 21 PDFs + 21 PNGs + CAPTIONS.md; excludes 500x200 preview & HydroSHEDS basemaps)
+    # (b) Publication figures (all 21 PDFs + 21 PNGs + optional CAPTIONS.md; excludes 500x200 preview & HydroSHEDS basemaps)
     fig_pairs = [
         (p, f"output/{p.name}")
         for p in sorted(cfg.FIGURES_OUT_DIR.iterdir())
         if p.suffix in (".pdf", ".png") and "preview_500x200" not in p.name
-    ] + [(cfg.FIGURES_DIR / "CAPTIONS.md", "CAPTIONS.md")]
+    ]
+    if (cfg.FIGURES_DIR / "CAPTIONS.md").exists():
+        fig_pairs.append((cfg.FIGURES_DIR / "CAPTIONS.md", "CAPTIONS.md"))
     n_fig = _zip_files(ZDIR / "figures.zip", fig_pairs)
     manifest_rows.append(("figures.zip", n_fig, (ZDIR / "figures.zip").stat().st_size, "CC-BY-4.0", "All 21 publication figures (Arial Type 42 vector PDFs + 600 DPI PNGs; 300 DPI GA) and CAPTIONS.md"))
 
@@ -110,16 +112,25 @@ def assemble_zenodo() -> None:
     n_ev = _zip_files(ZDIR / "evidence_tables.zip", ev_pairs)
     manifest_rows.append(("evidence_tables.zip", n_ev, (ZDIR / "evidence_tables.zip").stat().st_size, "CC-BY-4.0", "Validation tables, Jensen decomposition, SILO QDM diagnostics & params, KG transitions, and TABLES_SUMMARY.md"))
 
-    # (d) Clean source-code snapshot (strictly excluding paper/, raw data, HydroSHEDS, caches)
+    # (d) Clean source-code snapshot (strictly excluding paper/, raw data, HydroSHEDS, locks, caches)
     code_pairs = []
     for folder in ("src", "figures", "tests", "data/MDB_shapefile"):
         for p in sorted((ROOT / folder).rglob("*")):
             if not p.is_file():
                 continue
             rel = p.relative_to(ROOT).as_posix()
-            if "__pycache__" in rel or rel.startswith("figures/data/") or rel.startswith("figures/output/") or rel in ("figures/CAPTIONS.md", "figures/generate_captions.py"):
+            if (
+                "__pycache__" in rel
+                or p.name in (".DS_Store", "Thumbs.db")
+                or p.suffix == ".lock"
+                or p.name.endswith(".sr.lock")
+                or rel.startswith("figures/data/")
+                or rel.startswith("figures/output/")
+                or rel in ("figures/CAPTIONS.md", "figures/generate_captions.py")
+            ):
                 continue
             code_pairs.append((p, rel))
+    assert not any(arc.endswith((".lock", ".DS_Store")) for _, arc in code_pairs), "Lock/OS artifact leaked into code zip!"
     for top in ("README.md", "METHODS.md", "DATA_README.md", "CHANGELOG.md", "CITATION.cff", ".zenodo.json", "LICENSE", "NOTICE", "pyproject.toml", "environment.yml", "data/README.md", "results/README.md"):
         tp = ROOT / top
         if tp.exists():
@@ -141,14 +152,16 @@ def assemble_zenodo() -> None:
 - `IWU_GL`: Seasonal irrigation water use (synonymous with net irrigation consumptive use; `GL`, `1 GL = 10^6 m3 = 10^3 mm km2`), excluding conveyance and application losses.
 - `IWR_mm`: Irrigated-area-weighted seasonal IWU depth (`mm season-1`).
 - `ET0_harm_mm`, `ETa_harm_mm`, `Rainfall_harm_mm`, `Peff_harm_mm`: SILO-harmonised seasonal reference ET, actual ET, rainfall, and daily OTTER v1.0.1 effective precipitation (`mm season-1`).
-- `RO_mm`, `DPerc_mm`: Seasonal surface runoff and deep percolation from the continuous daily two-layer OTTER root-zone soil-water balance (`mm season-1`).
+- `Runoff_mm`, `DeepPerc_mm` (projected CSV) and `otter_ro_mm`, `otter_dperc_mm` (historical and validation CSVs): Seasonal surface runoff and deep percolation from the continuous daily two-layer OTTER root-zone soil-water balance (`mm season-1`).
+- `silo_hs_et0_mm`, `hs_minus_pm_structural_bias_mm`, `hs_minus_pm_structural_bias_pct` (in `evidence_tables.zip/results/silo_vs_cmip6_overlap_diagnostics.csv`): Optional diagnostic columns comparing temperature-only Hargreaves-Samani `ET0` against SILO Penman-Monteith `ET0` (not used in ASCE-PM projections).
 - `eta2_*_pct`, `unbiased_var_*_pct`, `bosshard4_*_pct`, `annual_share_*_pct`: Two-way and three-component ANOVA variance shares (`%`, summing strictly to `100.0%`).
 - `Fp_Early`, `Fp_Middle`, `Fp_Late`: Multiplicative phenological composition scaling factors relative to 2001-2024 baseline (`dimensionless`).
 
 ## Spatial NetCDF (`projected_spatial_period_maps.nc`) & COGs (`cogs_seasonal.zip`)
 
 - **CRS:** `EPSG:4326` (WGS 84), `0.25 deg` resolution (`53 x 56` cells covering `138.5..152.5E, -37.75..-24.5S`).
-- **Variables / Bands:** `ens_mean_iwu_gl` (GL/cell), `ens_mean_iwr_mm` (mm), `ens_delta_iwu_gl` (GL change vs. Early 2025-2050), `ens_delta_iwu_pct` (% change), `gcm_sign_agreement` (integer `0..8` count of GCMs agreeing with ensemble-mean sign), `irrigated_area_24yr_km2` (km2/cell).
+- **NetCDF Variables (`projected_spatial_period_maps.nc`):** `ens_mean_iwu_gl` (GL/cell), `ens_mean_iwr_mm` (mm), `ens_delta_iwu_gl` (GL change vs. Early 2025-2050), `ens_delta_iwu_pct` (% change), `gcm_sign_agreement` (integer `0..8` count of GCMs agreeing with ensemble-mean sign), `irrigated_area_24yr_km2` (km2/cell).
+- **COG Bands (`cogs_seasonal.zip`, 7 bands per SSP GeoTIFF):** Band 1 `Early_2025_2050_IWU_GL`, Band 2 `Middle_2051_2075_IWU_GL`, Band 3 `Late_2076_2100_IWU_GL`, Band 4 `Middle_minus_Early_IWU_GL`, Band 5 `Late_minus_Early_IWU_GL`, Band 6 `Middle_GCM_Sign_Agreement_of_8`, Band 7 `Late_GCM_Sign_Agreement_of_8`.
 - **NoData (COGs):** `-9999.0` (float32, deflate-compressed tiled Cloud-Optimized GeoTIFFs).
 """
     assert "\u2014" not in dd_md

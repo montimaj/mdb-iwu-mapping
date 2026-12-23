@@ -89,10 +89,10 @@ var PHENO_LABELS  = [
   '4: Irrigated pastures',
   '5: Seasonal irrigated crops'
 ];
-// Koppen-Geiger Beck et al. (2023) colors for MDB-relevant codes remapped 1..9
-var KG_RAW_CODES  = [4, 5, 6, 7, 8, 9, 14, 15, 3];
-var KG_REMAP_IDS  = [1, 2, 3, 4, 5, 6, 7, 8, 9];
-var PAL_KG_REMAP  = ['#d73027', '#fc8d59', '#f4a582', '#fee090', '#e6f598', '#abdda4', '#66c2a5', '#3288bd', '#4575b4'];
+// Koppen-Geiger Beck et al. (2023) colors for MDB-relevant codes remapped 1..10 (including alpine Dfb/Dfc)
+var KG_RAW_CODES  = [4, 5, 6, 7, 8, 9, 14, 15, 26, 27];
+var KG_REMAP_IDS  = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+var PAL_KG_REMAP  = ['#d73027', '#fc8d59', '#f4a582', '#fee090', '#e6f598', '#abdda4', '#66c2a5', '#3288bd', '#5e4fa2', '#313695'];
 var KG_LEGEND_ITEMS = [
   {color: '#d73027', label: 'BWh: Hot desert'},
   {color: '#fc8d59', label: 'BWk: Cold desert'},
@@ -101,13 +101,15 @@ var KG_LEGEND_ITEMS = [
   {color: '#e6f598', label: 'Csa: Hot-summer Mediterranean'},
   {color: '#abdda4', label: 'Csb: Warm-summer Mediterranean'},
   {color: '#66c2a5', label: 'Cfa: Humid subtropical (eastern MDB)'},
-  {color: '#3288bd', label: 'Cfb: Temperate oceanic (SE highlands)'}
+  {color: '#3288bd', label: 'Cfb: Temperate oceanic (SE highlands)'},
+  {color: '#5e4fa2', label: 'Dfb/Dfc: Alpine subarctic (Snowy Mountains)'}
 ];
 var KG_CODE_NAMES = {
   3: 'Aw (Tropical savanna)', 4: 'BWh (Hot desert)', 5: 'BWk (Cold desert)',
   6: 'BSh (Hot semi-arid)', 7: 'BSk (Cold semi-arid)', 8: 'Csa (Hot-summer Med.)',
   9: 'Csb (Warm-summer Med.)', 11: 'Cwa', 12: 'Cwb', 14: 'Cfa (Humid subtropical)',
-  15: 'Cfb (Temperate oceanic)'
+  15: 'Cfb (Temperate oceanic)', 26: 'Dfb (Warm-summer continental)',
+  27: 'Dfc (Subarctic alpine)'
 };
 var PAL_KG_SHIFT = ['#cbd5e1', '#d73027', '#2b8cbe'];
 
@@ -540,9 +542,13 @@ var projCustomYrPanel = ui.Panel({
   style: {shown: false}
 });
 var lowAgreeCheck = ui.Checkbox(
-  'Mask low GCM sign agreement (<6 of 8 GCMs, matching Fig. 8)',
+  'Mask low GCM sign agreement (<6 of 8 GCMs, matching Fig. 9)',
   true,
   null, false, {fontSize: '11px', margin: '4px 0'}
+);
+var projCustomNote = ui.Label(
+  'Custom year windows require Ensemble Mean or Depth metrics; fixed 25-yr horizon shown for change/agreement diagnostics.',
+  {fontSize: '10px', color: '#9a3412', margin: '2px 0 4px 0', shown: false}
 );
 projPanel.add(sublabel('Variable / Diagnostic'));
 projPanel.add(projMetricSel);
@@ -551,6 +557,7 @@ projPanel.add(projSspSel);
 projPanel.add(sublabel('Time Period'));
 projPanel.add(projPeriodSel);
 projPanel.add(projCustomYrPanel);
+projPanel.add(projCustomNote);
 projPanel.add(lowAgreeCheck);
 sidebar.add(projPanel);
 
@@ -584,9 +591,10 @@ var histMonthPanel = ui.Panel({
   widgets: [sublabel('Irrigation-Season Month (24-yr Climatology)'), histMonthSel],
   style: {shown: false}
 });
+var histWindowLabel = sublabel('Historical Window');
 histPanel.add(sublabel('Historical Variable (5 km SILO / 30 m CMRSET / CSIRO)'));
 histPanel.add(histMetricSel);
-histPanel.add(sublabel('Historical Window'));
+histPanel.add(histWindowLabel);
 histPanel.add(histPresetSel);
 histPanel.add(histCustomYrPanel);
 histPanel.add(histMonthPanel);
@@ -785,7 +793,12 @@ function renderBasinDashboard() {
     dashPanel.add(histChart);
   }
 
-  var anovaSub = BASIN_ANOVA_FC.filter(ee.Filter.eq('region_key', rKey));
+  var anovaSub = BASIN_ANOVA_FC.filter(ee.Filter.eq('region_key', rKey)).map(function (f) {
+    var p = ee.String(f.get('Period'));
+    var ord = ee.Algorithms.If(p.index('Early').gte(0), 1,
+              ee.Algorithms.If(p.index('Middle').gte(0), 2, 3));
+    return f.set('period_order', ord);
+  }).sort('period_order');
   var anovaChart = ui.Chart.feature.byFeature(
       anovaSub, 'Period', ['unbiased_var_gcm_pct', 'unbiased_var_ssp_pct', 'unbiased_var_int_pct'])
     .setChartType('ColumnChart')
@@ -838,7 +851,7 @@ sidebar.add(ui.Label(
 sidebar.add(heading('Data, Code, and Attribution', '12px'));
 sidebar.add(ui.Label('Zenodo Data Archive (v1.0.0, CC BY 4.0)', {fontSize: '11px', margin: '1px 0'}, 'https://doi.org/10.5281/zenodo.25514394'));
 sidebar.add(ui.Label('GitHub Repository (Apache-2.0 License)', {fontSize: '11px', margin: '1px 0'}, 'https://github.com/montimaj/mdb-iwu-mapping'));
-sidebar.add(note('Upstream sources: TERN/CSIRO CMRSET v2.2 and NASA NEX-GDDP-CMIP6 via Google Earth Engine (Gorelick et al., 2017); FAO HWSD v2 via GEE Community Catalog (Roy et al., 2026); SILO (Queensland Gov.); CSIRO Collection 73785; Beck et al. (2023) Koppen-Geiger; MDBA boundary.'));
+sidebar.add(note('Upstream sources: TERN/CSIRO CMRSET v2.2, CSIRO SLGA (Grundy et al., 2015), MERIT DEM v1.0.3 (Yamazaki et al., 2017), and NASA NEX-GDDP-CMIP6 via Google Earth Engine (Gorelick et al., 2017) and AWS Open Data S3; FAO HWSD v2 via GEE Community Catalog (Roy et al., 2026); SILO (Queensland Gov.); CSIRO Collection 73785; Beck et al. (2023) Koppen-Geiger; MDBA boundary.'));
 
 // ------------------------------------------------------------------ Dynamic Map Legend
 var legendPanel = ui.Panel({
@@ -1053,7 +1066,7 @@ function buildActiveLayer() {
       catNote = 'Compared against 1991-2020 baseline (Beck et al., 2023).';
     } else {
       img = KG_IMG.select(kCfg.band).remap(KG_RAW_CODES, KG_REMAP_IDS).selfMask();
-      vis = {min: 1, max: 9, palette: PAL_KG_REMAP};
+      vis = {min: 1, max: 10, palette: PAL_KG_REMAP};
       catItems = KG_LEGEND_ITEMS;
       catNote = 'Beck et al. (2023) 1 km classification (CC BY 4.0).';
     }
@@ -1116,7 +1129,7 @@ function renderSwipe() {
     swipeRightBadge.setValue('RIGHT: Griffith-Leeton 30 m Late (2017-2024)');
     leftCompareMap.setCenter(146.02, -34.55, 11);
   } else if (key === 'kg_shift') {
-    var visK = {min: 1, max: 9, palette: PAL_KG_REMAP};
+    var visK = {min: 1, max: 10, palette: PAL_KG_REMAP};
     leftCompareMap.addLayer(KG_IMG.select('kg_1991_2020').remap(KG_RAW_CODES, KG_REMAP_IDS).selfMask(), visK, '1991-2020', true, 0.85);
     rightCompareMap.addLayer(KG_IMG.select('kg_2071_2099_ssp585').remap(KG_RAW_CODES, KG_REMAP_IDS).selfMask(), visK, '2071-2099 SSP5-8.5', true, 0.85);
     swipeLeftBadge.setValue('LEFT: Koppen-Geiger Present (1991-2020)');
@@ -1157,8 +1170,11 @@ projMetricSel.onChange(function (v) {
   var cfgM = PROJ_METRICS[v];
   lowAgreeCheck.style().set('shown', !!cfgM.isDelta);
   if (state.projPeriod === 'custom' && !cfgM.customSupported) {
-    projPeriodSel.setValue('Late (2076-2100)');
+    state.projPeriod = 'late';
+    projPeriodSel.setValue('Late (2076-2100)', false);
   }
+  projCustomYrPanel.style().set('shown', state.projPeriod === 'custom' && !!cfgM.customSupported);
+  projCustomNote.style().set('shown', state.projPeriod === 'custom' && !cfgM.customSupported);
   refreshMap();
 });
 projSspSel.onChange(function (v) {
@@ -1167,7 +1183,10 @@ projSspSel.onChange(function (v) {
 });
 projPeriodSel.onChange(function (v) {
   state.projPeriod = PERIOD_LABEL_TO_CODE[v];
-  projCustomYrPanel.style().set('shown', state.projPeriod === 'custom');
+  var cfgM = PROJ_METRICS[state.projMetric];
+  var showCustom = state.projPeriod === 'custom' && !!cfgM.customSupported;
+  projCustomYrPanel.style().set('shown', showCustom);
+  projCustomNote.style().set('shown', state.projPeriod === 'custom' && !cfgM.customSupported);
   refreshMap();
 });
 projY0Slider.onChange(function () {
@@ -1188,6 +1207,7 @@ histMetricSel.onChange(function (v) {
   state.customScale = null;
   var hCfg = HIST_METRICS[v];
   histMonthPanel.style().set('shown', !!hCfg.isClim);
+  histWindowLabel.style().set('shown', !hCfg.isClim && !hCfg.isStatic);
   histPresetSel.style().set('shown', !hCfg.isClim && !hCfg.isStatic);
   histCustomYrPanel.style().set('shown', !hCfg.isClim && !hCfg.isStatic && state.histPreset === 'Custom years (2001-2024)...');
   refreshMap();
@@ -1269,7 +1289,9 @@ mainMap.onClick(function (coords) {
 
   ee.Dictionary({proj: probeProj, hist: probeHist, kg: probeKg}).evaluate(function (res) {
     inspectorPanel.clear();
-    if (!res || (!res.proj.iwu_gl && !res.hist.mean_irrigated_area_km2)) {
+    var hasProj = res && res.proj && res.proj.iwu_gl !== null && res.proj.iwu_gl !== undefined;
+    var hasHist = res && res.hist && res.hist.mean_irrigated_area_km2 !== null && res.hist.mean_irrigated_area_km2 !== undefined;
+    if (!hasProj && !hasHist) {
       inspectorPanel.add(ui.Label(
         'No irrigated area at ' + where + '. Click any shaded irrigated cell inside the MDB.',
         {fontSize: '11px', color: '#b2182b'}
@@ -1328,8 +1350,8 @@ mainMap.onClick(function (coords) {
           'ssp126_iwu_gl', 'ssp245_iwu_gl', 'ssp370_iwu_gl', 'ssp585_iwu_gl',
           selSdBand
         ]).reduceRegion({reducer: ee.Reducer.first(), geometry: pt, scale: 27830, maxPixels: 64});
-        var mu = ee.Number(v.get(selMeanBand, 0));
-        var sd = ee.Number(v.get(selSdBand, 0));
+        var mu = ee.Number(ee.Algorithms.If(v.get(selMeanBand), v.get(selMeanBand), 0));
+        var sd = ee.Number(ee.Algorithms.If(v.get(selSdBand), v.get(selSdBand), 0));
         return ee.Feature(null, {
           season: im.get('season'),
           ssp126: v.get('ssp126_iwu_gl'),

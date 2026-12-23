@@ -252,8 +252,8 @@ def build_fig_s6_peff_comparison_maps(out_dir=cfg.FIGURES_OUT_DIR, stem="FigS6_p
             show_x=(row == 1), show_y=(col == 0),
         )
         ps.add_panel_label(ax, letter, x=0.03, y=0.96, fontsize=8.3, halo=True)
-        delta_i = int(round(bmean)) - int(round(ot_mean))
-        delta_txt = " (ref.)" if idx == 0 else f" ({delta_i:+d} mm)"
+        delta_i = int(round(bmean - ot_mean))
+        delta_txt = " (ref.)" if idx == 0 else f" ({delta_i:+d} mm)".replace("-", "\u2212")
         ax.text(
             0.03, 0.862, f"{label}\n{int(round(bmean))} mm{delta_txt}",
             transform=ax.transAxes, ha="left", va="top", fontsize=5.35,

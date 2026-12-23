@@ -509,7 +509,7 @@ def run_spatial_harmonisation() -> None:
     )
 
     # -----------------------------------------------------------------------
-    # 5. Save modal phenological GeoTIFFs for Figure 2 (MDB 0.005 deg + Griffith 30 m)
+    # 5. Save modal phenological GeoTIFFs for Figure 4 (MDB 0.005 deg + Griffith 30 m)
     # -----------------------------------------------------------------------
     def _modal_from_counts(counts_5hw: np.ndarray) -> np.ndarray:
         tot = counts_5hw.sum(axis=0)

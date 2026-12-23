@@ -680,7 +680,7 @@ def main() -> int:
     parser.add_argument("--all-months", action="store_true", help="Also fetch May-Aug off-season & 2000 spin-up months.")
     args = parser.parse_args()
     if args.all_months:
-        extract_cmrset_offseason_all12(season_workers=max(args.season_workers, 4), gee_workers=max(args.gee_workers, 4))
+        extract_cmrset_offseason_all12(season_workers=args.season_workers, gee_workers=args.gee_workers)
     else:
         extract_cmrset_eta(season_workers=args.season_workers, gee_workers=args.gee_workers)
     return 0

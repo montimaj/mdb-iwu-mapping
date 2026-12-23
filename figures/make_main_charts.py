@@ -171,23 +171,24 @@ def build_fig5_etof(out_dir=cfg.FIGURES_OUT_DIR, stem="Fig5_historical_etof"):
     # Panel (b): Seasonal ET0F = sum(ETa) / sum(ET0) time series + Theil-Sen trend line
     yrs = s1["season"].values
     etf = s1["seasonal_etof_ratio"].values
-    ax_b.plot(yrs, etf, color=ps.SCI_BLUE, lw=1.2, marker="o", ms=3.2, zorder=4, label=r"MDB seasonal $\mathrm{ET}_{0}\mathrm{F}$")
+    ax_b.plot(yrs, etf, color=ps.SCI_INK, lw=1.2, marker="o", ms=3.1, zorder=4, label=r"MDB seasonal $\mathrm{ET}_{0}\mathrm{F}$")
     # Calibration vs validation shading
     ax_b.axvspan(2016.5, 2024.5, color="#f2ece1", alpha=0.65, zorder=1)
     ax_b.axvline(2016.5, color="#777777", lw=0.75, ls="--", zorder=2)
     # Theil-Sen line
     slope = float(mk_seas["sen_slope"])
     intercept = float(np.median(etf - slope * yrs))
-    ax_b.plot(yrs, intercept + slope * yrs, color=ps.SCI_ORANGE, lw=1.25, ls="--", zorder=5)
-    ax_b.set_ylim(0.505, 0.682)
+    ax_b.plot(yrs, intercept + slope * yrs, color=ps.SCI_ORANGE, lw=1.25, ls="--", zorder=5, label="Theil-Sen trend (n.s.)")
+    ax_b.set_ylim(0.505, 0.692)
     ax_b.text(
         0.04, 0.04,
         f"Sen's slope = {slope:+.5f} yr$^{{-1}}$ | MK p = {mk_seas['p_value']:.3f}",
-        transform=ax_b.transAxes, ha="left", va="bottom", fontsize=6.3,
-        bbox=dict(facecolor="white", edgecolor="#cccccc", lw=0.5, pad=2.0),
+        transform=ax_b.transAxes, ha="left", va="bottom", fontsize=6.1,
+        bbox=dict(facecolor="white", edgecolor="#cccccc", lw=0.5, pad=1.8),
     )
-    ax_b.text(2008.5, 0.677, "Calibration\n(2001-2016)", ha="center", va="top", fontsize=6.2, color=ps.SCI_MUTED)
-    ax_b.text(2020.5, 0.677, "Validation\n(2017-2024)", ha="center", va="top", fontsize=6.2, color=ps.SCI_MUTED)
+    ax_b.legend(loc="lower right", bbox_to_anchor=(0.99, 0.14), frameon=True, facecolor="white", edgecolor="#cccccc", framealpha=0.92, fontsize=5.8, handlelength=1.5)
+    ax_b.text(2008.5, 0.686, "Calibration\n(2001-2016)", ha="center", va="top", fontsize=6.2, color=ps.SCI_MUTED)
+    ax_b.text(2020.5, 0.686, "Validation\n(2017-2024)", ha="center", va="top", fontsize=6.2, color=ps.SCI_MUTED)
     ax_b.set_xlabel("Irrigation season (ending year)")
     ax_b.set_ylabel(r"Seasonal $\mathrm{ET}_{0}\mathrm{F}$ ($\Sigma\mathrm{ET}_{a} / \Sigma\mathrm{ET}_{0}$)")
     ax_b.set_xlim(2000.3, 2024.7)
@@ -240,7 +241,7 @@ def build_fig7_validation(out_dir=cfg.FIGURES_OUT_DIR, stem="Fig7_validation"):
     ].iloc[0]
 
     fig, (ax_a, ax_b, ax_c) = plt.subplots(1, 3, figsize=(ps.COL_DOUBLE_W, 72.0 * ps.MM))
-    fig.subplots_adjust(left=0.072, right=0.985, top=0.955, bottom=0.265, wspace=0.30)
+    fig.subplots_adjust(left=0.084, right=0.985, top=0.955, bottom=0.265, wspace=0.30)
 
     # (a) Monthly ETa validation scatter (n = 64 months) with explicit mm month-1 units!
     x = pts["obs_cmrset_eta_mm"].values
@@ -252,12 +253,14 @@ def build_fig7_validation(out_dir=cfg.FIGURES_OUT_DIR, stem="Fig7_validation"):
     ax_a.set_ylim(lo, hi)
     ax_a.set_xlabel(r"CMRSET $\mathrm{ET}_{a}$ (mm month$^{-1}$)")
     ax_a.set_ylabel(r"Predicted $\mathrm{ET}_{a}$ (mm month$^{-1}$)")
+    bias_s = f"{eta_row['Bias']:+.1f}".replace("-", "\u2212")
+    rb_s = f"{eta_row['Relative_bias_pct']:+.1f}%".replace("-", "\u2212")
     ax_a.text(
         0.04, 0.96,
         f"{ps.R2} = {eta_row['R2']:.3f} | NSE = {eta_row['NSE']:.3f}\n"
         f"RMSD = {eta_row['RMSD']:.1f} mm month$^{{-1}}$\n"
-        f"MAD = {eta_row['MAD']:.1f} mm month$^{{-1}}$\n"
-        f"Bias = {eta_row['Bias']:+.1f} mm month$^{{-1}}$ ({eta_row['Relative_bias_pct']:+.1f}%)",
+        f"MAE = {eta_row['MAD']:.1f} mm month$^{{-1}}$\n"
+        f"Bias = {bias_s} mm month$^{{-1}}$ ({rb_s})",
         transform=ax_a.transAxes, ha="left", va="top", fontsize=5.5,
         bbox=dict(facecolor="white", edgecolor="#cccccc", lw=0.45, alpha=0.92, pad=1.8),
     )
@@ -339,8 +342,8 @@ def build_fig8_trajectories(out_dir=cfg.FIGURES_OUT_DIR, stem="Fig8_projected_iw
     proj = pd.read_csv(cfg.RESULTS_DIR / "projected_seasonal_mdb_2025_2100.csv")
     t5 = pd.read_csv(cfg.RESULTS_DIR / "projected_period_summary_table5_s3.csv")
 
-    fig, axes = plt.subplots(2, 2, figsize=(ps.COL_DOUBLE_W, 114.0 * ps.MM), sharex=True, sharey=True)
-    fig.subplots_adjust(left=0.085, right=0.985, top=0.925, bottom=0.115, hspace=0.12, wspace=0.09)
+    fig, axes = plt.subplots(2, 2, figsize=(ps.COL_DOUBLE_W, 116.0 * ps.MM), sharex=True, sharey=True)
+    fig.subplots_adjust(left=0.085, right=0.960, top=0.905, bottom=0.115, hspace=0.12, wspace=0.14)
 
     for idx, (ax, ssp) in enumerate(zip(axes.flat, cfg.ACTIVE_SSPS)):
         sub = proj[proj["SSP"] == ssp]
@@ -362,7 +365,7 @@ def build_fig8_trajectories(out_dir=cfg.FIGURES_OUT_DIR, stem="Fig8_projected_iw
         ax.plot(yrs, mu, color=c, lw=1.45, zorder=4)
         # 7-year centred moving average of ensemble mean for clear long-term trend
         roll = pd.Series(mu).rolling(7, center=True, min_periods=4).mean().values
-        ax.plot(yrs, roll, color=ps.SCI_INK, lw=1.15, ls="-", zorder=5)
+        ax.plot(yrs, roll, color=ps.SCI_INK, lw=1.25, ls="--", zorder=5)
 
         # Period vertical guides
         ax.axvline(2050.5, color="#888888", lw=0.6, ls=":", zorder=2)
@@ -394,12 +397,13 @@ def build_fig8_trajectories(out_dir=cfg.FIGURES_OUT_DIR, stem="Fig8_projected_iw
     axes[1, 1].set_xlabel("Irrigation season (ending year)")
 
     leg_h = [
-        Line2D([0], [0], color="#444444", lw=1.45, label="8-GCM annual ensemble mean"),
-        Line2D([0], [0], color=ps.SCI_INK, lw=1.2, label="7-year centred moving average"),
+        Line2D([0], [0], color=ps.SCI_BLUE, lw=1.45, label="Annual ensemble mean (SSP colour)"),
+        Line2D([0], [0], color=ps.SCI_INK, lw=1.25, ls="--", label="7-yr centred moving average"),
+        Line2D([0], [0], color="#888888", lw=0.65, alpha=0.55, label="Individual GCMs (n = 8)"),
         Patch(facecolor="#666666", alpha=0.30, label="Inter-GCM IQR (25th-75th)"),
-        Patch(facecolor="#666666", alpha=0.14, label="Full 8-GCM min-max envelope"),
+        Patch(facecolor="#666666", alpha=0.14, label="Full 8-GCM min-max"),
     ]
-    fig.legend(handles=leg_h, loc="upper center", bbox_to_anchor=(0.53, 0.992), ncol=4, frameon=False, fontsize=6.5, columnspacing=1.0)
+    fig.legend(handles=leg_h, loc="upper center", bbox_to_anchor=(0.52, 0.992), ncol=3, frameon=False, fontsize=6.3, columnspacing=1.1)
 
     pdf_p, png_p = ps.save_pub_figure(fig, out_dir, stem)
     plt.close(fig)
@@ -630,7 +634,8 @@ def build_fig12_phenology(out_dir=cfg.FIGURES_OUT_DIR, stem="Fig12_phenology_sen
             h = rect.get_height()
             va = "bottom" if h >= 0 else "top"
             off = 0.35 if h >= 0 else -0.35
-            ax_b.text(rect.get_x() + rect.get_width() / 2, h + off, f"{h:+.1f}%", ha="center", va=va, fontsize=6.4, fontweight="bold")
+            lbl = f"{h:+.1f}%".replace("-", "\u2212")
+            ax_b.text(rect.get_x() + rect.get_width() / 2, h + off, lbl, ha="center", va=va, fontsize=6.4, fontweight="bold")
 
     ax_b.axhline(0.0, color=ps.SCI_INK, lw=0.7)
     ax_b.set_xticks(xg)
@@ -642,15 +647,15 @@ def build_fig12_phenology(out_dir=cfg.FIGURES_OUT_DIR, stem="Fig12_phenology_sen
     ax_b.spines["right"].set_visible(False)
     ps.add_panel_label(ax_b, "b", x=0.02, y=0.96, fontsize=8.5)
 
-    # Unified explicit legend explaining BOTH line styles in (a) AND bar colors in (b)!
+    # Unified explicit legend explaining BOTH line styles in (a) AND composition colors in (a)-(b)
     leg_h = [
-        Line2D([0], [0], color=ps.SCI_INK, lw=1.25, ls="-", label="SSP5-8.5"),
-        Line2D([0], [0], color=ps.SCI_INK, lw=1.25, ls="--", label="SSP2-4.5"),
+        Line2D([0], [0], color=ps.SCI_INK, lw=1.25, ls="-", label="Baseline (SSP5-8.5)"),
+        Line2D([0], [0], color=ps.SCI_INK, lw=1.25, ls="--", label="Baseline (SSP2-4.5)"),
         Patch(facecolor=c_early, label="Early (2001-2008)"),
         Patch(facecolor=c_mid, label="Middle (2009-2016)"),
         Patch(facecolor=c_late, label="Late (2017-2024)"),
     ]
-    fig.legend(handles=leg_h, loc="lower center", bbox_to_anchor=(0.52, 0.012), ncol=5, frameon=False, fontsize=6.5, columnspacing=1.0)
+    fig.legend(handles=leg_h, loc="lower center", bbox_to_anchor=(0.52, 0.012), ncol=5, frameon=False, fontsize=6.1, columnspacing=0.85, handlelength=1.4)
 
     pdf_p, png_p = ps.save_pub_figure(fig, out_dir, stem)
     plt.close(fig)

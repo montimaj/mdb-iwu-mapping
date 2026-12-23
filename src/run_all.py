@@ -1,11 +1,11 @@
 """Single-entry-point end-to-end pipeline runner for `mdb-iwu-mapping`.
 
 Executes all computational phases in deterministic order and optionally
-regenerates all publication figures and synchronized captions:
+regenerates all publication figures:
 
     python3 -m src.run_all                # Run Phases 1-4 (assumes raw inputs present)
     python3 -m src.run_all --with-fetch   # Download missing inputs, then run Phases 1-4
-    python3 -m src.run_all --with-figures # Run Phases 1-4 + render all figures & CAPTIONS.md
+    python3 -m src.run_all --with-figures # Run Phases 1-4 + render all publication figures
 """
 
 from __future__ import annotations
@@ -14,6 +14,8 @@ import argparse
 import subprocess
 import sys
 import time
+
+from src import config as cfg
 
 
 def _run_module(mod: str, extra_args: list[str] | None = None) -> None:
@@ -27,17 +29,20 @@ def _run_module(mod: str, extra_args: list[str] | None = None) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description="End-to-end MDB IWU reproducible pipeline runner.")
     parser.add_argument("--with-fetch", action="store_true", help="Fetch missing upstream inputs before running.")
-    parser.add_argument("--with-figures", action="store_true", help="Also generate all figures and CAPTIONS.md.")
+    parser.add_argument("--with-figures", action="store_true", help="Also generate all publication figures.")
     args = parser.parse_args()
 
     t_start = time.time()
     if args.with_fetch:
-        _run_module("src.fetch_inputs")
+        _run_module("src.fetch_inputs", ["--only", "kg", "awc", "slga", "csiro", "merit"])
+        _run_module("src.spatial_harmonise")
         _run_module("src.fetch_silo_fast", ["--vars", "daily_rain", "et_short_crop", "max_temp", "min_temp", "--workers", "16"])
+        _run_module("src.gee.fetch_cmrset_gee", ["--all-months", "--season-workers", "4", "--gee-workers", "4"])
         _run_module("src.gee.fetch_cmip6_gee", ["--workers", "20"])
-        _run_module("src.gee.fetch_cmrset_gee", ["--all-months", "--season-workers", "3", "--gee-workers", "3"])
+        _run_module("src.gee.fetch_cmip6_s3_worker", ["--ssps", "ssp126", "ssp370"])
+    else:
+        _run_module("src.spatial_harmonise")
 
-    _run_module("src.spatial_harmonise")
     _run_module("src.historical_validation")
     _run_module("src.silo_harmonise")
     _run_module("src.run_projections")
@@ -52,7 +57,8 @@ def main() -> None:
         _run_module("figures.make_fig9_spatial_iwu")
         _run_module("figures.make_si_figures")
         _run_module("figures.make_graphical_abstract")
-        _run_module("figures.generate_captions")
+        if (cfg.FIGURES_DIR / "generate_captions.py").exists():
+            _run_module("figures.generate_captions")
 
     print(f"\n[RUN-ALL] Pipeline completed cleanly in {time.time() - t_start:.1f}s.", flush=True)
 

@@ -73,8 +73,8 @@ def build_graphical_abstract(out_dir=cfg.FIGURES_OUT_DIR, stem="Graphical_Abstra
     )
     t_sub = fig.text(
         0.016, 0.765,
-        r"Harmonised 2001-2100 OTTER $\mathrm{ET}_{0}\mathrm{F}$ framework" + "\n8 CMIP6 GCMs × 4 SSPs, 24-yr IA",
-        ha="left", va="top", fontsize=8.5, color=ps.SCI_MUTED, linespacing=1.25,
+        r"Harmonised 2001-2100 OTTER $\mathrm{ET}_{0}\mathrm{F}$ framework" + "\n8 CMIP6 GCMs × 4 SSPs, fixed irrigated area",
+        ha="left", va="top", fontsize=8.8, color=ps.SCI_MUTED, linespacing=1.25,
     )
     items.extend([("headline", t_head), ("subtitle", t_sub)])
 
@@ -90,16 +90,21 @@ def build_graphical_abstract(out_dir=cfg.FIGURES_OUT_DIR, stem="Graphical_Abstra
         td = fig.text(0.148, yf, desc, ha="left", va="center", fontsize=8.5, color=ps.SCI_INK, linespacing=1.15)
         items.extend([(f"fact_num_{idx}", tb), (f"fact_txt_{idx}", td)])
 
-    # Right 2x2 real-data panels
-    ax1 = fig.add_axes([0.335, 0.545, 0.195, 0.365])  # Top-left: KG gradient
-    ax2 = fig.add_axes([0.585, 0.545, 0.395, 0.365])  # Top-right: IWU time series
-    ax3 = fig.add_axes([0.335, 0.085, 0.195, 0.365])  # Bottom-left: Late SSP5-8.5 delta map
-    ax4 = fig.add_axes([0.585, 0.095, 0.395, 0.345])  # Bottom-right: Unbiased ANOVA + crop leverage
+    # Right 2x2 real-data panels (with clean room below maps for KG swatches & delta colorbar)
+    ax1 = fig.add_axes([0.335, 0.575, 0.195, 0.345])  # Top-left: KG gradient
+    ax2 = fig.add_axes([0.585, 0.560, 0.395, 0.355])  # Top-right: IWU time series
+    ax3 = fig.add_axes([0.335, 0.125, 0.195, 0.345])  # Bottom-left: Late SSP5-8.5 delta map
+    ax4 = fig.add_axes([0.585, 0.095, 0.395, 0.345])  # Bottom-right: Unbiased ANOVA
 
-    # Panel 1: 1 km KG zones over MDB
+    # Panel 1: 1 km KG zones + irrigated footprint over MDB
     with rasterio.open(cfg.RAW_DIR / "koppen_geiger" / "mdb_kg_1km_1991_2020.tif") as src:
         kg = src.read(1); b = src.bounds
         ext_kg = (b.left, b.right, b.bottom, b.top)
+    with xr.open_dataset(cfg.PROCESSED_DIR / "irrigated_area_0p05deg_annual.nc") as ds_ia:
+        ia05 = ds_ia["mean_irrigated_area_km2"].values
+        l05, n05 = ds_ia["lat"].values, ds_ia["lon"].values
+    irr05 = np.where(ia05 > 0, 1.0, np.nan)
+    ext05 = (n05.min() - 0.025, n05.max() + 0.025, l05.min() - 0.025, l05.max() + 0.025)
     disp = np.zeros_like(kg, dtype=np.uint8)
     disp[kg == 4] = 1; disp[kg == 6] = 2; disp[np.isin(kg, [5, 7, 8])] = 3
     disp[np.isin(kg, [11, 14])] = 4; disp[np.isin(kg, [9, 12, 15])] = 5
@@ -108,10 +113,16 @@ def build_graphical_abstract(out_dir=cfg.FIGURES_OUT_DIR, stem="Graphical_Abstra
     outside = gpd.overlay(gpd.GeoDataFrame(geometry=[sbox(137.5, -38.5, 153.5, -23.5)], crs=4326), mdb, how="difference")
     ax1.imshow(disp, extent=ext_kg, origin="upper", cmap=kg_cmap, norm=BoundaryNorm(np.arange(-0.5, 6.5), kg_cmap.N), aspect="auto")
     outside.plot(ax=ax1, facecolor="white", edgecolor="none", alpha=0.88, zorder=2)
-    mdb.boundary.plot(ax=ax1, color=ps.SCI_INK, lw=0.8, zorder=3)
+    ax1.imshow(irr05, extent=ext05, origin="upper", cmap=ListedColormap(["#111111"]), alpha=0.35, aspect="auto", interpolation="nearest", zorder=3)
+    mdb.boundary.plot(ax=ax1, color=ps.SCI_INK, lw=0.8, zorder=4)
     ax1.set_xlim(138.5, 152.5); ax1.set_ylim(-37.75, -24.5)
     ax1.set_xticks([]); ax1.set_yticks([])
-    ax1.set_title("Köppen-Geiger zones", fontsize=8.5, fontweight="bold", pad=3)
+    ax1.set_title("Köppen-Geiger zones", fontsize=8.8, fontweight="bold", pad=3)
+    kg_handles = [Patch(facecolor=ps.KG_COLORS[z], label=z) for z in ("BWh", "BSh", "BSk", "Cfa", "Cfb")]
+    ax1.legend(
+        handles=kg_handles, loc="upper center", bbox_to_anchor=(0.50, -0.02),
+        ncol=5, frameon=False, fontsize=6.0, handlelength=0.8, handletextpad=0.3, columnspacing=0.45,
+    )
 
     # Panel 2: Harmonised historical + projected IWU trajectories (SSP1-2.6 & SSP5-8.5)
     ax2.plot(s1["season"], s1["mdb_ref_iwu_gl"], color=ps.SCI_INK, lw=1.2, label="CSIRO hist.")
@@ -126,12 +137,13 @@ def build_graphical_abstract(out_dir=cfg.FIGURES_OUT_DIR, stem="Graphical_Abstra
         ax2.plot(yrs, mu, color=c, lw=1.4, label=ssp)
     ax2.axvline(2024.5, color="#666666", lw=0.75, ls=":")
     ax2.set_xlim(2001, 2100); ax2.set_xticks([2001, 2025, 2050, 2075, 2100])
-    ax2.set_ylabel("IWU (GL)", fontsize=7.8)
-    ax2.set_title("Harmonised basin IWU trajectory", fontsize=8.5, fontweight="bold", pad=3)
-    ax2.legend(loc="upper left", frameon=False, fontsize=6.8, ncol=3, handlelength=1.2, columnspacing=0.8)
+    ax2.set_ylim(1400, 5850)
+    ax2.set_ylabel("IWU (GL)", fontsize=8.0)
+    ax2.set_title("Harmonised basin IWU trajectory", fontsize=8.8, fontweight="bold", pad=3)
+    ax2.legend(loc="upper right", frameon=True, facecolor="white", edgecolor="none", framealpha=0.88, fontsize=7.2, ncol=3, handlelength=1.2, columnspacing=0.8)
     ax2.grid(True, axis="y", alpha=0.45); ax2.spines["top"].set_visible(False); ax2.spines["right"].set_visible(False)
 
-    # Panel 3: Late SSP5-8.5 spatial IWU change + stippling (<6/8 GCM agreement)
+    # Panel 3: Late SSP5-8.5 spatial IWU change + stippling (<6/8 GCM agreement) + mini colorbar
     delta = ds_sp["ens_delta_iwu_gl"].values[2, 3]
     agree = ds_sp["gcm_sign_agreement"].values[2, 3]
     ia_2d = ds_sp["irrigated_area_24yr_km2"].values
@@ -147,7 +159,12 @@ def build_graphical_abstract(out_dir=cfg.FIGURES_OUT_DIR, stem="Graphical_Abstra
     mdb.boundary.plot(ax=ax3, color=ps.SCI_INK, lw=0.8, zorder=4)
     ax3.set_xlim(138.5, 152.5); ax3.set_ylim(-37.75, -24.5)
     ax3.set_xticks([]); ax3.set_yticks([])
-    ax3.set_title(r"Late SSP5-8.5 $\mathbf{\Delta}$IWU (GL)", fontsize=8.5, fontweight="bold", pad=3)
+    ax3.set_title(r"Late SSP5-8.5 $\mathbf{\Delta}$IWU (GL)", fontsize=8.8, fontweight="bold", pad=3)
+    cax3 = fig.add_axes([0.340, 0.088, 0.185, 0.022])
+    cb3 = fig.colorbar(im3, cax=cax3, orientation="horizontal", extend="both")
+    cb3.set_ticks([-dlim, 0.0, dlim])
+    cb3.ax.tick_params(labelsize=6.0, length=2.0, pad=1.2)
+    cb3.set_label("GL/cell (dots: <6/8 GCMs)", fontsize=6.0, labelpad=1.5)
 
     # Panel 4: Unbiased ANOVA shares across Early, Middle, Late
     anv_m = anv[anv["Region"] == "MDB"].set_index("Period")

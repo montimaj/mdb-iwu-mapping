@@ -64,19 +64,6 @@ LAT_CENTRES = np.arange(GRID_NORTH - GRID_RES / 2.0, GRID_SOUTH, -GRID_RES)  # N
 NETCDF_LOCK = threading.Lock()
 
 
-def fao56_ra_daily_mm(lat_deg: np.ndarray, doy: np.ndarray) -> np.ndarray:
-    """FAO-56 extraterrestrial radiation Ra converted to evaporation equivalent (mm day-1)."""
-    lat_rad = np.deg2rad(lat_deg)[None, :, None]  # (1, H, 1)
-    d = np.asarray(doy, dtype=np.float64)[:, None, None]  # (T, 1, 1)
-    dr = 1.0 + 0.033 * np.cos(2.0 * math.pi / 365.0 * d)
-    delta = 0.409 * np.sin(2.0 * math.pi / 365.0 * d - 1.39)
-    ws = np.arccos(np.clip(-np.tan(lat_rad) * np.tan(delta), -1.0, 1.0))
-    ra_mj = (24.0 * 60.0 / math.pi) * 0.0820 * dr * (
-        ws * np.sin(lat_rad) * np.sin(delta) + np.cos(lat_rad) * np.cos(delta) * np.sin(ws)
-    )
-    return np.maximum(0.0, ra_mj) * 0.408
-
-
 def asce_pm_daily(
     tmax_c: np.ndarray,
     tmin_c: np.ndarray,
@@ -112,26 +99,12 @@ def asce_pm_daily(
 
 
 def harmonise_calendar_month(arr: np.ndarray, target_days: int) -> np.ndarray:
-    """Remap a daily month stack (N_raw, H, W) to target_days conserving exact monthly sum."""
-    n_raw = arr.shape[0]
-    if n_raw == target_days:
-        return arr.copy()
-    raw_sum = arr.sum(axis=0)
-    if n_raw > target_days:
-        out = arr[:target_days].copy()
-        rem_sum = out.sum(axis=0)
-        scale = np.where(rem_sum > 1e-12, raw_sum / np.where(rem_sum > 1e-12, rem_sum, 1.0), 1.0)
-        out = out * scale[None, :, :]
-        zero_rem = (rem_sum <= 1e-12) & (raw_sum > 1e-12)
-        if np.any(zero_rem):
-            out[:, zero_rem] = raw_sum[zero_rem][None, :] / float(target_days)
-        return out
-    pad_n = target_days - n_raw
-    pad = np.repeat(arr.mean(axis=0, keepdims=True), pad_n, axis=0)
-    out = np.concatenate([arr, pad], axis=0)
-    new_sum = out.sum(axis=0)
-    scale = np.where(new_sum > 1e-12, raw_sum / np.where(new_sum > 1e-12, new_sum, 1.0), 1.0)
-    return out * scale[None, :, :]
+    """Remap a daily month stack (N_raw, H, W) to target_days conserving exact monthly sum
+    using exact fractional day-interval overlap (shared with `src.climate_math`).
+    """
+    from src import climate_math as cm
+
+    return cm.harmonise_calendar_month(arr, target_days, accumulated=True)
 
 
 def _month_lengths_for_calendar(n_days: int, year: int) -> List[int]:
@@ -307,10 +280,11 @@ def process_one_gcm_year(
         raw_lens = _month_lengths_for_calendar(n_raw, year)
         doy_list = []
         cum = 0
+        max_doy = 366 if calendar.isleap(year) else 365
         for mo_idx, r_len in enumerate(raw_lens, 1):
             g_len = calendar.monthrange(year, mo_idx)[1]
             for d_in_mo in range(1, r_len + 1):
-                doy_list.append(min(365, cum + min(d_in_mo, g_len)))
+                doy_list.append(min(max_doy, cum + min(d_in_mo, g_len)))
             cum += g_len
         et0_raw = asce_pm_daily(tmax_c, tmin_c, rs_mj, huss_raw, wind_raw, elev_2d, LAT_CENTRES, np.array(doy_list))
         et0_greg = remap_to_gregorian(et0_raw, year)

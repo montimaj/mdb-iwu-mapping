@@ -16,8 +16,8 @@ from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 from src import config as cfg
 from src import plot_style as ps
 
-FIG_W = 196.0 * ps.MM
-FIG_H = 116.0 * ps.MM
+FIG_W = ps.COL_DOUBLE_W
+FIG_H = 112.0 * ps.MM
 
 INK = ps.SCI_INK
 MUTED = "#555555"
@@ -171,10 +171,10 @@ def build_workflow(out_dir=cfg.FIGURES_OUT_DIR, stem="Fig2_workflow"):
     )
     _box(
         ax, xs2[1], y2, w2, h2,
-        r"ASCE-PM $\mathbf{ET_{0}}$ and SILO QDM Harmonisation",
-        r"ASCE-EWRI (2005) PM $\mathrm{ET}_{0}$ (openet-refet-gee and refet)" + "\n"
+        r"ASCE-PM $\mathbf{ET_{0}}$ and SILO Quantile Harmonisation",
+        r"ASCE-EWRI (2005, 2025) PM $\mathrm{ET}_{0}$ (openet-refet-gee, refet)" + "\n"
         r"Rain-conserving calendar mapping + MERIT elevation" + "\n"
-        "Ensemble-pooled QDM (2001-2014 fit; 2015-2024 check)",
+        "Ensemble-pooled quantile scaling (2001-2014 fit; 2015-2024 check)",
         stage="harmonise",
     )
 

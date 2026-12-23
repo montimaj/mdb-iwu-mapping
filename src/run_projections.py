@@ -1,8 +1,8 @@
 """Phase 4: Harmonised 2025-2100 daily OTTER IWU projections, ANOVA, and phenology sensitivity.
 
 Applies 12-month SILO Quantile Delta Mapping (`src/silo_harmonise.py`) and
-12-month baseline (2001-2024) KG-stratified `ET0F` directly to the GEE
-`NASA/GDDP-CMIP6` daily climate archive (`data/raw/nex_gddp_daily_gee/`,
+12-month baseline (2001-2024) KG-stratified `ET0F` directly to the daily ASCE-PM
+`NASA/GDDP-CMIP6` climate archive (`data/raw/nex_gddp_daily_asce_pm/`,
 2023-2100; zero reliance on any local third-party archive), then executes
 continuous 12-month daily OTTER v1.0.1 two-layer root-zone soil-water balance
 (Doherty et al., 2026; CSIRO/SLGA soil hydraulics; 20-month spin-up in 2023-2024
@@ -15,7 +15,7 @@ and `data/processed/` covering:
     lumped-ET0F OTTER, monthly memoryless FAO CROPWAT, and unharmonised OTTER
   - +/-10% irrigated-area sensitivity bounds
   - Two-way ANOVA (df, F, p, raw eta2, unbiased variance, Bosshard 4-GCM, annual internal)
-  - Multiplicative Fp phenological sensitivity for MDB (Table 6) and Griffith-Leeton (Table S4)
+  - Multiplicative Fp phenological sensitivity for MDB (Table 7) and Griffith-Leeton (Table S4)
   - Spatial ensemble-mean maps, inter-GCM sign-agreement counts, and 76-yr seasonal cubes
 """
 
@@ -480,7 +480,7 @@ def run_projections() -> None:
         encoding={v: {"zlib": True, "complevel": 4} for v in ("iwu_gl", "iwr_mm", "et0_harm_mm", "rain_harm_mm", "eta_harm_mm", "peff_harm_mm")},
     )
 
-    # 4. Period summary tables (Table 4 & Table S3) + KG period summary
+    # 4. Period summary tables (Table 5 & Table S3) + KG period summary
     gcm_p_means = (
         seas_df.groupby(["Period", "SSP", "GCM"], sort=False)
         .agg(
@@ -606,7 +606,7 @@ def run_projections() -> None:
             )
     pd.DataFrame(anova_rows).to_csv(out_dir / "uncertainty_anova_summary.csv", index=False)
 
-    # 6. Multiplicative Fp Phenological Sensitivity (Table 6 MDB & Table S4 Griffith-Leeton)
+    # 6. Multiplicative Fp Phenological Sensitivity (Table 7 MDB & Table S4 Griffith-Leeton)
     _, fp_lookup = compute_phenology_factors()
     for region, col_val, out_name in (
         ("MDB", "mean_iwu_gl", "phenology_sensitivity_mdb_table6.csv"),

@@ -207,13 +207,6 @@ def fetch_slga_soils_gee() -> Dict[str, Path]:
     cly_bands = [f"CLY_{d}_EV" for d in depth_tags]
     snd_bands = [f"SND_{d}_EV" for d in depth_tags]
 
-    stack = ee.Image.cat([
-        ee.Image(f"{cfg.GEE_SLGA_ASSET_ROOT}/AWC").select(awc_bands),
-        ee.Image(f"{cfg.GEE_SLGA_ASSET_ROOT}/CLY").select(cly_bands),
-        ee.Image(f"{cfg.GEE_SLGA_ASSET_ROOT}/SND").select(snd_bands),
-        ee.Image(f"{cfg.GEE_SLGA_ASSET_ROOT}/DES").select(["DES_000_200_EV"]),
-    ]).toFloat()
-
     # Exact grid specifications matching src/spatial_harmonise.py
     grid_specs = [
         ("0p05deg", out_005, 0.05, 281, 266, 138.475, -24.475, np.round(np.arange(-24.50, -37.76, -0.05), 4), np.round(np.arange(138.50, 152.51, 0.05), 4)),
@@ -279,6 +272,57 @@ def fetch_slga_soils_gee() -> Dict[str, Path]:
         print(f"[SLGA] Saved {out_nc} ({out_nc.stat().st_size / 1e3:.1f} KB) | median 0-100cm AWC={float(np.nanmedian(awc_6[:5])):.2f}%, clay={float(np.nanmedian(cly_0_100)):.1f}%", flush=True)
 
     return {"0p05deg": out_005, "0p25deg": out_025}
+
+
+def fetch_merit_elev_gee() -> Path:
+    """Fetch ~90 m MERIT DEM v1.0.3 elevation on the exact 0.25-deg CMIP6 grid via GEE.
+
+    Used for barometric-pressure and clear-sky radiation terms in daily ASCE-PM ET0
+    (ASCE-EWRI, 2005, 2025; Yamazaki et al., 2017).
+    """
+    import ee
+    import rasterio
+    import xarray as xr
+
+    out_nc = cfg.MERIT_ELEV_025_NC
+    out_nc.parent.mkdir(parents=True, exist_ok=True)
+    if out_nc.exists() and out_nc.stat().st_size > 2_000:
+        print(f"[MERIT] Reusing existing {out_nc}", flush=True)
+        return out_nc
+
+    proj = cfg.ee_initialize()
+    print(f"[MERIT] Fetching {cfg.GEE_MERIT_DEM_ASSET} onto 0.25-deg CMIP6 grid via GEE ({proj})...", flush=True)
+    grid = {
+        "dimensions": {"width": 56, "height": 53},
+        "affineTransform": {
+            "scaleX": 0.25,
+            "shearX": 0.0,
+            "translateX": 138.5,
+            "shearY": 0.0,
+            "scaleY": -0.25,
+            "translateY": -24.5,
+        },
+        "crsCode": "EPSG:4326",
+    }
+    im = ee.Image(cfg.GEE_MERIT_DEM_ASSET).select(["dem"]).toFloat()
+    raw = ee.data.computePixels({"expression": im, "fileFormat": "GEO_TIFF", "grid": grid})
+    with rasterio.io.MemoryFile(raw) as mem:
+        with mem.open() as src:
+            elev = src.read(1).astype(np.float32)
+    elev = np.where(np.isfinite(elev) & (elev > -100.0) & (elev < 3000.0), np.maximum(elev, 0.0), 0.0)
+    lats = np.arange(-24.625, -37.75, -0.25)
+    lons = np.arange(138.625, 152.5, 0.25)
+    ds = xr.Dataset(
+        {"elev_m": (("lat", "lon"), elev.astype(np.float32))},
+        coords={"lat": lats, "lon": lons},
+        attrs={
+            "source": "MERIT DEM v1.0.3 via GEE (MERIT/DEM/v1_0_3; Yamazaki et al., 2017)",
+            "units": "m above sea level",
+        },
+    )
+    ds.to_netcdf(out_nc, encoding={"elev_m": {"zlib": True, "complevel": 4}})
+    print(f"[MERIT] Saved {out_nc} ({out_nc.stat().st_size / 1e3:.1f} KB)", flush=True)
+    return out_nc
 
 
 # ---------------------------------------------------------------------------
@@ -410,7 +454,7 @@ def main() -> int:
     parser.add_argument(
         "--only",
         nargs="+",
-        choices=["kg", "awc", "slga", "csiro", "silo", "all"],
+        choices=["kg", "awc", "slga", "merit", "csiro", "silo", "all"],
         default=["all"],
     )
     parser.add_argument("--workers", type=int, default=4)
@@ -423,6 +467,8 @@ def main() -> int:
         fetch_fao_awc_gee()
     if "all" in targets or "slga" in targets:
         fetch_slga_soils_gee()
+    if "all" in targets or "merit" in targets:
+        fetch_merit_elev_gee()
     if "all" in targets or "csiro" in targets:
         fetch_csiro_73785(workers=args.workers)
     if "all" in targets or "silo" in targets:

@@ -168,7 +168,11 @@ def fetch_silo_var_year_fast(
         attrs={
             "source": url,
             "units": str(units),
-            "extraction": "Exact HDF5 chunk HTTP byte-range MDB subset (Sep-Apr irrigation days)",
+            "extraction": (
+                "Exact HDF5 chunk HTTP byte-range MDB subset (all 12 calendar months)"
+                if all_months
+                else "Exact HDF5 chunk HTTP byte-range MDB subset (Sep-Apr irrigation days)"
+            ),
         },
     )
     tmp = dest.with_suffix(".nc.part")

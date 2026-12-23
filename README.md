@@ -7,8 +7,8 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white)](environment.yml)
 
 > **Read before interpreting any output.**
-> - **Net consumptive demand, not gross diversions.** Projected irrigation water use (IWU) estimates net crop evapotranspiration met by applied irrigation (`sum ET_aw x IA x 10^-3` in GL) from continuous daily two-layer root-zone soil-water balance modeling (OTTER v1.0.1; Doherty et al., 2026), excluding conveyance losses, seepage, on-farm application inefficiencies, and shallow groundwater capillary uptake.
-> - **Fixed-footprint no-adaptation stress-test.** Baseline 2025-2100 projections hold irrigated extent fixed at the 24-season (WY2001-WY2024) mean (`8,630.47 km2` MDB; `893.20 km2` Griffith-Leeton), quantifying climate-driven demand pressure alongside `+/-10%` sensitivity bounds and historical cropping-shift experiments (realised drought fallowing reached `-54.7%` in 2020).
+> - **Net irrigation consumptive use, not gross diversions.** Projected irrigation water use (IWU; synonymous with net irrigation consumptive use, Ott et al., 2024) estimates net crop evapotranspiration met by applied irrigation (`sum ET_aw x IA x 10^-3` in GL) from continuous daily two-layer root-zone soil-water balance modelling (OTTER v1.0.1; Doherty et al., 2026), excluding conveyance losses, seepage, on-farm application inefficiencies, and shallow groundwater capillary uptake.
+> - **Fixed-footprint no-adaptation stress-test.** Baseline 2025-2100 projections hold irrigated extent fixed at the 24-season (2001-2024) mean (`8,630.47 km2` MDB; `893.20 km2` Griffith-Leeton), quantifying climate-driven demand pressure alongside `+/-10%` sensitivity bounds and historical cropping-shift experiments (realised drought fallowing reached `-54.7%` in 2020).
 > - **Ending-year irrigation seasons.** Daily soil moisture runs continuously across all 12 months (`Jan-Dec`) with zero annual resets; September-April irrigation-season totals are indexed by ending calendar year (`2001` = Sep 2000-Apr 2001; `2025` = Sep 2024-Apr 2025; `2100` = Sep 2099-Apr 2100).
 > - **Eight-GCM ensemble (not nine).** `CESM2` lacks daily `tasmax` and `tasmin` in NASA NEX-GDDP-CMIP6 and is explicitly excluded rather than silently substituted.
 
@@ -24,17 +24,17 @@ This repository implements a 100% cloud-reproducible, multi-source harmonised **
 
 ### Headline Verified Findings (Single-Source-of-Truth from `results/`)
 
-1. **Continuous daily OTTER v1.0.1 validation and SILO QDM harmonisation (`2001-2024`):**
-   - Integrating **OTTER v1.0.1** (Doherty et al., 2026) with 6-depth **CSIRO SLGA** soil hydraulics (`CSIRO/SLGA`, untuned default `MAD = 0.50`) over 12-month daily SILO climate resolves winter soil-moisture recharge, runoff (`52.5 mm/yr`), deep percolation (`12.7 mm/yr`, peaking at `99.0 mm` during the 2023 floods), and in-season carry-forward automatically.
-   - Out-of-sample `2017-2024` validation (`n = 64` months) confirms high monthly `ETa` skill (`R2 = 0.934`, `RMSD = 8.8 mm month-1`, `MAD = 7.3 mm month-1`, `Bias = -2.1 mm month-1 [-2.3%]`, `NSE = 0.927`), with **Koppen-Geiger (KG)-stratified `ET0F`** outperforming lumped `ET0F` across both basin IWU (`NSE = 0.741` vs. `0.713`) and regional `ETa` (`Cfa` `NSE: 0.851 -> 0.900`; `Cfb` `NSE: 0.114 -> 0.707`).
+1. **Continuous daily OTTER v1.0.1 validation and SILO quantile harmonisation (`2001-2024`):**
+   - Integrating **OTTER v1.0.1** (Doherty et al., 2026) with 6-depth **CSIRO SLGA** soil hydraulics (`CSIRO/SLGA`, untuned default `MAD = 0.50`) over 12-month daily SILO climate resolves winter soil-moisture recharge, runoff (`52.5 mm/yr`), deep percolation (`12.7 mm/yr`, peaking at `96.5 mm` during the 2023 floods over 2001-2024), and in-season carry-forward automatically.
+   - Out-of-sample `2017-2024` validation (`n = 64` months) confirms high monthly `ETa` skill (`R2 = 0.934`, `RMSD = 8.8 mm month-1`, `MAE = 7.3 mm month-1`, `Bias = -2.1 mm month-1 [-2.3%]`, `NSE = 0.927`), with **Koppen-Geiger (KG)-stratified `ET0F`** outperforming lumped `ET0F` across both basin IWU (`NSE = 0.741` vs. `0.713`) and regional `ETa` (`Cfa` `NSE: 0.851 -> 0.900`; `Cfb` `NSE: 0.114 -> 0.707`).
    - Against CSIRO Collection 73785 (`3,225.1 GL` validation mean), continuous daily OTTER elevates seasonal IWU volume `NSE` from **`0.058`** (memoryless monthly FAO CROPWAT) to **`0.741`** (`R2 = 0.958`), cuts bias nearly threefold from **`+659 GL (+20.4%)`** down to **`+246 GL (+7.6%)`**, and halves depth `RMSD` from **`74.5 mm`** (`NSE = -0.015`) to **`42.0 mm`** (`NSE = 0.678`, `R2 = 0.969`), outperforming all six alternative water-balance and effective-rainfall formulations while agreeing within **`+0.07%`** between 0.05 deg and 0.25 deg grids.
-   - Twelve-month ensemble-pooled Quantile Delta Mapping (QDM; Cannon et al., 2015) harmonises daily physical **ASCE Standardized Short-Crop Penman-Monteith `ET0`** (computed from all 5 CMIP6 forcings `tasmax`, `tasmin`, `rsds`, `huss`, `sfcWind` + `MERIT/DEM/v1_0_3` ~90 m elevation via `openet-refet-gee` v0.7.1 and `refet` v0.5.0; ASCE-EWRI, 2005, 2025) to 5 km SILO Penman-Monteith (`+3.14% -> -0.05%` in `2001-2014` fit; `+2.21% -> -0.85%` in `2015-2024` continuity check), removing wind-speed and climate-zone biases (`+6.3%` to `+9.8%` in southern `BSk`/`Cfb`; Volk et al., 2026).
+   - Twelve-month ensemble-pooled empirical quantile mapping with multiplicative tail-ratio preservation (following Cannon et al., 2015) harmonises daily physical **ASCE Standardized Short-Crop Penman-Monteith `ET0`** (computed from all 5 CMIP6 forcings `tasmax`, `tasmin`, `rsds`, `huss`, `sfcWind` + `MERIT/DEM/v1_0_3` ~90 m elevation via `openet-refet-gee` v0.7.1 and `refet` v0.5.0; ASCE-EWRI, 2005, 2025) to 5 km SILO Penman-Monteith (`+3.14% -> -0.05%` in `2001-2014` fit; `+2.21% -> -0.85%` in `2015-2024` continuity check), removing wind-speed and climate-zone biases (`+6.3%` to `+9.8%` in southern `BSk`/`Cfb`; Volk et al., 2026).
 2. **Harmonised 2025-2100 OTTER IWU demand and Koppen-Geiger aridification:**
    - Under a fixed 24-season footprint (`8,630.47 km2`), continuous daily OTTER ensemble-mean IWU rises from **`3,456-3,501 GL`** in `2025-2050` to **`3,673 GL` (`+5.0%`, `+176 GL`, SSP1-2.6)**, **`3,792 GL` (`+9.7%`, `+336 GL`, SSP2-4.5)**, **`3,930 GL` (`+12.3%`, `+429 GL`, SSP3-7.0)**, and **`4,208 GL` (`+20.9%`, `+726 GL`, SSP5-8.5)** by `2076-2100`, with inter-model CV widening up to `12.9%` under SSP5-8.5.
    - Compared with the parallel monthly FAO CROPWAT comparison (`3,952 -> 4,560 GL`, `+15.4%` under SSP5-8.5), OTTER removes ~`470 GL` of baseline upward bias while capturing sharper relative late-century demand amplification (`+20.9%` vs. `+15.4%`) driven by progressive drying of winter root-zone soil moisture storage.
    - Late-century SSP5-8.5 demand rises steepest in temperate `Cfb` (`+30.6%`), followed by `Cfa` (`+25.8%`), `BSh` (`+22.6%`), and `BSk` (`+16.5%`). Concurrently, **`32.3%` (SSP1-2.6) to `59.9%` (SSP5-8.5)** of MDB irrigated land shifts to a warmer or drier KG class by `2071-2099` (Beck et al., 2023).
 3. **Unbiased uncertainty attribution and north-south climate gradient:**
-   - Degrees-of-freedom-adjusted unbiased ANOVA (Bosshard et al., 2013) shows **`89.0%` of Early (`2025-2050`) variance** is internal decadal variability (`p_GCM = 0.22`, `p_SSP = 0.98`; `95.3%` annually).
+   - Degrees-of-freedom-adjusted unbiased ANOVA (Bosshard et al., 2013) shows **`89.0%` of Early (`2025-2050`) variance** is internal decadal variability (`p_GCM = 0.22`, `p_SSP = 0.98`; `95.2%` annually).
    - By Late (`2076-2100`), basin-wide unbiased variance shifts to **`46.6%` GCM vs. `22.2%` SSP** (`31.2%` residual; Bosshard-4: `49.2%` GCM vs. `28.4%` SSP), masking a sharp north-south gradient: northern summer-rainfall **`BSh` remains GCM-dominated (`61.3%` GCM vs. `11.2%` SSP)**, whereas southern winter-rainfall **`BSk` shifts to near-equal co-dominance (`34.5%` GCM vs. `32.5%` SSP; Bosshard-4 `38.6%` SSP vs. `34.9%` GCM)** and **`Cfb` flips to SSP dominance (`48.4%` SSP vs. `31.8%` GCM)**.
 4. **Basin vs. local cropping-shift influence:**
    - Strict multiplicative phenological scaling (`Fp`) shows nearly sevenfold stronger influence in **Griffith-Leeton (`+8.51%` Early to `-8.40%` Late; `71-84 GL`, `16.9%` spread)** driven by the rice-to-cotton transition than across the **full MDB (`+1.54%` Early to `-0.91%` Late; `84-103 GL`, `2.45%` spread)**.
@@ -45,7 +45,7 @@ This repository implements a 100% cloud-reproducible, multi-source harmonised **
 
 ![End-to-end reproducible methodological workflow](figures/output/Fig2_workflow.png)
 
-*Figure 2. Pure-vector four-stage methodological workflow linking upstream inputs, 12-month SILO QDM harmonisation, continuous daily OTTER v1.0.1 validation and 2025-2100 projections, uncertainty attribution, and FAIR open archiving.*
+*Figure 2. Pure-vector four-stage methodological workflow linking upstream inputs, 12-month SILO quantile harmonisation, continuous daily OTTER v1.0.1 validation and 2025-2100 projections, uncertainty attribution, and FAIR open archiving.*
 
 ## Quickstart and Reproducibility
 
@@ -130,7 +130,7 @@ mdb-iwu-mapping/
 │   └── output/                        # Arial-only Type 42 PDFs + 600 DPI PNGs
 ├── results/
 │   ├── README.md                      # Single-source-of-truth results inventory
-│   └── *.csv, *.json, *.nc, *.md      # Verified tables, spatial NetCDF, and TABLES_SUMMARY.md
+│   └── *.csv, *.json, *.md            # Verified tables and TABLES_SUMMARY.md (*.nc hosted on Zenodo)
 ├── tests/
 │   ├── README.md                      # Verification suite guide
 │   └── test_pipeline.py               # 18 unit, ASCE-PM, OTTER mass-balance, ANOVA, em-dash, and Arial PDF tests
@@ -141,11 +141,11 @@ mdb-iwu-mapping/
 
 ### The Paper
 
-Muturi, J. W., Majumdar, S., Onyinkwa, A. O., Ndehedehe, C. E., & Kennard, M. J. (2026). *Quantifying climate uncertainty and cropping-shift sensitivity in long-term irrigation water use to support water management in semi-arid basins*. Submitted to *Journal of Environmental Management*.
+Muturi, J. W., Majumdar, S., Onyinkwa, A. O., Ndehedehe, C. E., & Kennard, M. J. (2027). *Quantifying climate uncertainty and cropping-shift sensitivity in long-term irrigation water use to support water management in semi-arid basins*. Submitted to *Journal of Environmental Management*.
 
 ### The Data and Code
 
-Muturi, J. W., Majumdar, S., Onyinkwa, A. O., Ndehedehe, C. E., & Kennard, M. J. (2026). *Historical and CMIP6-projected irrigation water use for the Murray-Darling Basin, Australia (2001-2100): Monthly and seasonal gridded datasets, uncertainty decompositions, and code* (Version 1.0.0) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.25514394 *(concept DOI: `TODO-CONCEPT-DOI`, assigned upon publishing v1.0.0)*.
+Muturi, J. W., Majumdar, S., Onyinkwa, A. O., Ndehedehe, C. E., & Kennard, M. J. (2027). *Historical and CMIP6-projected irrigation water use for the Murray-Darling Basin, Australia (2001-2100): Monthly and seasonal gridded datasets, uncertainty decompositions, and code* (Version 1.0.0) [Dataset]. Zenodo. https://doi.org/10.5281/zenodo.25514394
 
 ## Data Sources and Licences
 

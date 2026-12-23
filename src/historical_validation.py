@@ -573,7 +573,7 @@ def run_historical_validation() -> Dict:
         otter25_val_gl[si] = float(np.sum(etaw_d25[ms].sum(axis=0, dtype=np.float64) * w25_cells) * 1e-3)
 
     # -----------------------------------------------------------------------
-    # 6. Complete 7-Method Validation Table (Table 3: OTTER, CROPWAT+CF, 5 pyCropWat + Jensen)
+    # 6. Complete 7-Method Validation Table (Table 4: OTTER, CROPWAT+CF, 5 pyCropWat + Jensen)
     # -----------------------------------------------------------------------
     iwu_val_rows = []
 

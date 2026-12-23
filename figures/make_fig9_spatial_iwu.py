@@ -75,8 +75,8 @@ def build_fig9_spatial(out_dir=cfg.FIGURES_OUT_DIR, stem="Fig9_spatial_projected
     cmap_div.set_bad(color=ps.NON_IRR_BG, alpha=0.0)
     norm_div = TwoSlopeNorm(vmin=-del_lim, vcenter=0.0, vmax=del_lim)
 
-    fig, axes = plt.subplots(4, 3, figsize=(ps.COL_DOUBLE_W, 212.0 * ps.MM))
-    fig.subplots_adjust(left=0.075, right=0.985, top=0.955, bottom=0.088, hspace=0.07, wspace=0.06)
+    fig, axes = plt.subplots(4, 3, figsize=(ps.COL_DOUBLE_W, 214.0 * ps.MM))
+    fig.subplots_adjust(left=0.075, right=0.985, top=0.955, bottom=0.112, hspace=0.07, wspace=0.06)
 
     col_titles = [
         "Early mean IWU (2025-2050)",
@@ -132,12 +132,12 @@ def build_fig9_spatial(out_dir=cfg.FIGURES_OUT_DIR, stem="Fig9_spatial_projected
     ps.add_north_arrow(axes[3, 0], x_frac=0.91, y_frac=0.10, size_frac=0.09, fontsize=6.2)
 
     # Two clean bottom colorbars (Col 1 absolute; Cols 2-3 diverging change)
-    cax1 = fig.add_axes([0.085, 0.038, 0.270, 0.013])
+    cax1 = fig.add_axes([0.085, 0.056, 0.270, 0.013])
     cb1 = fig.colorbar(im_abs, cax=cax1, orientation="horizontal", extend="max")
     cb1.set_label("Mean seasonal IWU (GL per 0.25° cell)", fontsize=6.8)
     cb1.ax.tick_params(labelsize=6.2)
 
-    cax2 = fig.add_axes([0.435, 0.038, 0.515, 0.013])
+    cax2 = fig.add_axes([0.435, 0.056, 0.515, 0.013])
     cb2 = fig.colorbar(im_div, cax=cax2, orientation="horizontal", extend="both")
     cb2.set_label("Projected IWU change vs. 2025-2050 (GL per 0.25° cell; stippling: < 6 of 8 GCMs agree on sign)", fontsize=6.8)
     cb2.ax.tick_params(labelsize=6.2)

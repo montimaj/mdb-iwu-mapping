@@ -325,6 +325,8 @@ def mann_kendall_sen(years: np.ndarray, values: np.ndarray) -> Dict[str, float]:
     y = np.asarray(values, dtype=np.float64)
     mask = np.isfinite(x) & np.isfinite(y)
     x, y = x[mask], y[mask]
+    order = np.argsort(x)
+    x, y = x[order], y[order]
     n = len(y)
     if n < 4:
         return {"n": n, "tau": float("nan"), "S": float("nan"), "Z": float("nan"),

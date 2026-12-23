@@ -51,7 +51,7 @@ All image assets are ingested directly with `ee.data.startIngestion` using expli
 3. **Zero-centered diverging palettes:** `divergingFor(stops, lo, hi)` slices diverging color ramps symmetrically about zero so neutral white always represents 0% or 0 GL change even under custom or auto-fitted (`2nd-98th` percentile) display bounds.
 4. **Linked Split-Map Swipe Comparison:** Drag a curtain directly across SSP1-2.6 vs. SSP5-8.5 (2076-2100), Griffith-Leeton 30 m Early (2001-2008) vs. Late (2017-2024) crop phenology, Present vs. Late SSP5-8.5 1 km Koppen-Geiger zones, or Modeled OTTER vs. CSIRO Reference IWU.
 5. **Basin/KG Dashboard & Per-Pixel Inspector:** Instant exact basin and climate-zone summary charts plus click-anywhere pixel inspection (multi-SSP 2025-2100 trajectories, `+/-1 SD` inter-GCM spread, 2001-2024 historical validation, and Sep-Apr `ET0F` climatology).
-6. **Non-collapsible caveats:** Permanently surfaces net consumptive demand definition, fixed 24-season footprint stress-test framing (`8,630.5 km2`), continuous daily OTTER v1.0.1 validation against CSIRO Collection 73785 (`NSE = 0.74`, bias `+246 GL` [`+7.6%`], depth `RMSD = 42.0 mm`), and 8-GCM ensemble scope (`CESM2` excluded).
+6. **Non-collapsible caveats:** Permanently surfaces the irrigation water use definition (synonymous with net irrigation consumptive use, Ott et al., 2024), fixed 24-season footprint stress-test framing (`8,630.5 km2`), continuous daily OTTER v1.0.1 validation against CSIRO Collection 73785 (`NSE = 0.74`, bias `+246 GL` [`+7.6%`], depth `RMSD = 42.0 mm`), and 8-GCM ensemble scope (`CESM2` excluded).
 
 ---
 

@@ -256,7 +256,7 @@ def test_archived_area_conservation():
 
 
 def test_archived_anova_and_phenology_consistency():
-    """Verify ANOVA variance shares sum to 100% and multiplicative Fp preserves CV in Tables 6 & S4."""
+    """Verify ANOVA variance shares sum to 100% and multiplicative Fp preserves CV in Tables 7 & S4."""
     p_anv = cfg.RESULTS_DIR / "uncertainty_anova_summary.csv"
     p_t6 = cfg.RESULTS_DIR / "phenology_sensitivity_mdb_table6.csv"
     p_s4 = cfg.RESULTS_DIR / "phenology_sensitivity_griffith_table_s4.csv"

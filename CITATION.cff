@@ -3,7 +3,7 @@ message: "If you use this software or the accompanying harmonised Murray-Darling
 title: "Historical and CMIP6-projected irrigation water use for the Murray-Darling Basin, Australia (2001-2100): Monthly and seasonal gridded datasets, uncertainty decompositions, and code"
 type: software
 version: "1.0.0"
-date-released: "2026-12-22"
+date-released: "2027-01-01"
 doi: "10.5281/zenodo.25514394"
 url: "https://github.com/montimaj/mdb-iwu-mapping"
 repository-code: "https://github.com/montimaj/mdb-iwu-mapping"
@@ -51,4 +51,4 @@ preferred-citation:
     - family-names: "Kennard"
       given-names: "Mark J."
   journal: "Journal of Environmental Management"
-  status: "in-preparation"
+  status: "submitted"

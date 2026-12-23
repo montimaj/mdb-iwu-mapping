@@ -44,13 +44,13 @@ def build_fig_s1_harmonisation(out_dir=cfg.FIGURES_OUT_DIR, stem="FigS1_silo_har
     fig.subplots_adjust(left=0.075, right=0.985, top=0.955, bottom=0.21, wspace=0.29)
 
     x = np.arange(len(regs))
-    bw = 0.24
 
     # (a) 2001-2014 ASCE-PM ET0 bias relative to SILO FAO-56/ASCE PM (raw vs harmonised)
     g_fit = fit.groupby("region").mean(numeric_only=True).reindex(regs)
-    ax_a.bar(x - 0.18, g_fit["et0_raw_bias_pct"], width=0.34, color=ps.SCI_ORANGE, label="Raw GCM ASCE-PM vs. SILO PM")
-    ax_a.bar(x + 0.18, g_fit["et0_harm_bias_pct"], width=0.34, color=ps.SCI_BLUE, label="Harmonised GCM ASCE-PM vs. SILO PM")
+    ax_a.bar(x - 0.18, g_fit["et0_raw_bias_pct"], width=0.34, color=ps.SCI_ORANGE, label="Raw GCM vs. SILO")
+    ax_a.bar(x + 0.18, g_fit["et0_harm_bias_pct"], width=0.34, color=ps.SCI_BLUE, label="Harmonised GCM vs. SILO")
     ax_a.axhline(0, color=ps.SCI_INK, lw=0.65)
+    ax_a.margins(y=0.14)
     ax_a.set_xticks(x); ax_a.set_xticklabels(regs)
     ax_a.set_ylabel(r"ASCE-PM $\mathrm{ET}_{0}$ bias, 2001-2014 (%)")
     ax_a.grid(True, axis="y", alpha=0.5); ax_a.spines["top"].set_visible(False); ax_a.spines["right"].set_visible(False)
@@ -61,6 +61,7 @@ def build_fig_s1_harmonisation(out_dir=cfg.FIGURES_OUT_DIR, stem="FigS1_silo_har
     ax_b.bar(x - 0.18, g_oos["et0_raw_bias_pct"], width=0.34, color=ps.SCI_ORANGE)
     ax_b.bar(x + 0.18, g_oos["et0_harm_bias_pct"], width=0.34, color=ps.SCI_BLUE)
     ax_b.axhline(0, color=ps.SCI_INK, lw=0.65)
+    ax_b.margins(y=0.14)
     ax_b.set_xticks(x); ax_b.set_xticklabels(regs)
     ax_b.set_ylabel(r"2015-2024 $\mathrm{ET}_{0}$ bias (%)")
     ax_b.grid(True, axis="y", alpha=0.5); ax_b.spines["top"].set_visible(False); ax_b.spines["right"].set_visible(False)
@@ -70,14 +71,15 @@ def build_fig_s1_harmonisation(out_dir=cfg.FIGURES_OUT_DIR, stem="FigS1_silo_har
     ax_c.bar(x - 0.18, g_fit["rain_raw_bias_pct"], width=0.34, color=ps.SCI_ORANGE)
     ax_c.bar(x + 0.18, g_fit["rain_harm_bias_pct"], width=0.34, color=ps.SCI_BLUE)
     ax_c.axhline(0, color=ps.SCI_INK, lw=0.65)
+    ax_c.margins(y=0.14)
     ax_c.set_xticks(x); ax_c.set_xticklabels(regs)
     ax_c.set_ylabel("Rainfall bias, 2001-2014 (%)")
     ax_c.grid(True, axis="y", alpha=0.5); ax_c.spines["top"].set_visible(False); ax_c.spines["right"].set_visible(False)
     ps.add_panel_label(ax_c, "c", x=0.02, y=0.96, fontsize=8.5)
 
     leg_h = [
-        Patch(facecolor=ps.SCI_ORANGE, label="Raw NEX-GDDP-CMIP6 ASCE-PM (8-GCM mean)"),
-        Patch(facecolor=ps.SCI_BLUE, label="SILO-harmonised NEX-GDDP-CMIP6 ASCE-PM (8-GCM mean)"),
+        Patch(facecolor=ps.SCI_ORANGE, label="Raw NEX-GDDP-CMIP6 (8-GCM mean)"),
+        Patch(facecolor=ps.SCI_BLUE, label="SILO-harmonised NEX-GDDP-CMIP6 (8-GCM mean)"),
     ]
     fig.legend(handles=leg_h, loc="lower center", bbox_to_anchor=(0.52, 0.012), ncol=2, frameon=False, fontsize=6.8, columnspacing=1.5)
     pdf_p, png_p = ps.save_pub_figure(fig, out_dir, stem)
@@ -90,7 +92,7 @@ def build_fig_s2_individual_gcms(out_dir=cfg.FIGURES_OUT_DIR, stem="FigS2_indivi
     proj = pd.read_csv(cfg.RESULTS_DIR / "projected_seasonal_mdb_2025_2100.csv")
 
     fig, axes = plt.subplots(2, 2, figsize=(ps.COL_DOUBLE_W, 114.0 * ps.MM), sharex=True, sharey=True)
-    fig.subplots_adjust(left=0.085, right=0.985, top=0.905, bottom=0.115, hspace=0.12, wspace=0.09)
+    fig.subplots_adjust(left=0.085, right=0.960, top=0.905, bottom=0.115, hspace=0.12, wspace=0.14)
 
     for idx, (ax, ssp) in enumerate(zip(axes.flat, cfg.ACTIVE_SSPS)):
         sub = proj[proj["SSP"] == ssp]
@@ -141,7 +143,7 @@ def build_fig_s3_validation_mk(out_dir=cfg.FIGURES_OUT_DIR, stem="FigS3_validati
     ax_a.barh(ym + 0.18, kg["depth_RMSD_mm"], height=0.34, color=ps.SCI_AQUA, label=r"KG-stratified $\mathrm{ET}_{0}\mathrm{F}$")
     disp_methods = [
         m.replace(" (daily 2-layer, SLGA)", "\n(daily 2-layer, SLGA)")
-        .replace(" + NWI carry-forward", "\n+ NWI carry-forward")
+        .replace(" + NWI carry-forward", "\n+ 12-mo carry-forward")
         .replace(" (FAO HWSD v2 AWC)", "\n(FAO HWSD v2 AWC)")
         .replace(" (76.2 mm)", "\n(76.2 mm)")
         for m in methods
@@ -179,14 +181,21 @@ def build_fig_s3_validation_mk(out_dir=cfg.FIGURES_OUT_DIR, stem="FigS3_validati
 
 def build_fig_s4_kg_aridification(out_dir=cfg.FIGURES_OUT_DIR, stem="FigS4_kg_aridification"):
     ps.apply_pub_style(font_size=7.4)
-    mdb = gpd.read_file(cfg.MDB_BOUNDARY_SHP).to_crs(4326)
+    mdb, states, riv_major = _load_mdb_context()
+    with xr.open_dataset(cfg.PROCESSED_DIR / "irrigated_area_0p05deg_annual.nc") as ds_a:
+        ia_mean = ds_a["mean_irrigated_area_km2"].values.astype(np.float64)
+        ia_lats = ds_a["lat"].values
+        ia_lons = ds_a["lon"].values
+    irr_plot = np.where(ia_mean > 0.0, 1.0, np.nan)
+    irr_ext = (ia_lons.min() - 0.025, ia_lons.max() + 0.025, ia_lats.min() - 0.025, ia_lats.max() + 0.025)
+
     tr = pd.read_csv(cfg.PROCESSED_DIR / "kg_aridification_transitions.csv")
     tr_late = tr[tr["future_period"] == "2071-2099"]
 
-    fig = plt.figure(figsize=(ps.COL_DOUBLE_W, 88.0 * ps.MM))
-    ax_a = fig.add_axes([0.045, 0.175, 0.275, 0.775])
-    ax_b = fig.add_axes([0.335, 0.175, 0.275, 0.775])
-    ax_c = fig.add_axes([0.675, 0.195, 0.305, 0.755])
+    fig = plt.figure(figsize=(ps.COL_DOUBLE_W, 90.0 * ps.MM))
+    ax_a = fig.add_axes([0.055, 0.190, 0.270, 0.760])
+    ax_b = fig.add_axes([0.340, 0.190, 0.270, 0.760])
+    ax_c = fig.add_axes([0.680, 0.210, 0.300, 0.740])
 
     kg_cmap = ListedColormap([
         "#eef3f7", ps.KG_COLORS["BWh"], ps.KG_COLORS["BSh"],
@@ -213,12 +222,17 @@ def build_fig_s4_kg_aridification(out_dir=cfg.FIGURES_OUT_DIR, stem="FigS4_kg_ar
         disp[np.isin(arr, [11, 14])] = 4
         disp[np.isin(arr, [9, 12, 15])] = 5
         disp[(arr > 0) & (disp == 0)] = 6
-        ax_p.imshow(disp, extent=ext, origin="upper", cmap=kg_cmap, norm=norm_kg, alpha=0.88, aspect="auto", zorder=1)
-        outside.plot(ax=ax_p, facecolor="white", edgecolor="none", alpha=0.80, zorder=2)
-        mdb.boundary.plot(ax=ax_p, color=ps.SCI_INK, lw=0.85, zorder=3)
+        ax_p.imshow(disp, extent=ext, origin="upper", cmap=kg_cmap, norm=norm_kg, alpha=0.84, aspect="auto", zorder=1)
+        outside.plot(ax=ax_p, facecolor="white", edgecolor="none", alpha=0.82, zorder=2)
+        states.boundary.plot(ax=ax_p, color="#777777", lw=0.35, ls="--", zorder=3)
+        riv_major.plot(ax=ax_p, color=ps.RIVER_BLUE, lw=0.35, alpha=0.45, zorder=3)
+        ax_p.imshow(irr_plot, extent=irr_ext, origin="upper", cmap=ListedColormap(["#111111"]), alpha=0.35, aspect="auto", interpolation="nearest", zorder=4)
+        mdb.boundary.plot(ax=ax_p, color=ps.SCI_INK, lw=0.85, zorder=5)
         ax_p.set_xlim(w, e); ax_p.set_ylim(s, n)
         ps.format_lon_lat_ticks(ax_p, lons=(140, 145, 150), lats=(-36, -32, -28), show_y=(letter == "a"))
         ps.add_panel_label(ax_p, letter, x=0.03, y=0.96, fontsize=8.0, halo=True)
+    ps.add_geodesic_scalebar(ax_a, lon0=138.85, lat0=-30.15, length_km=300.0, fontsize=5.2, lw=0.90)
+    ps.add_north_arrow(ax_a, x_frac=0.91, y_frac=0.11, size_frac=0.085, fontsize=6.0)
 
     # Panel (c): % of MDB irrigated footprint shifting KG class by 2071-2099 across SSPs
     sh = tr_late[tr_late["shifted"]].groupby("SSP")["area_pct_of_mdb_irrigated"].sum().reindex(cfg.ACTIVE_SSPS)
@@ -235,8 +249,8 @@ def build_fig_s4_kg_aridification(out_dir=cfg.FIGURES_OUT_DIR, stem="FigS4_kg_ar
 
     leg_h = [
         Patch(facecolor=ps.KG_COLORS[z], label=z) for z in ("BWh", "BSh", "BSk", "Cfa", "Cfb")
-    ]
-    fig.legend(handles=leg_h, loc="lower left", bbox_to_anchor=(0.06, 0.025), ncol=5, frameon=False, fontsize=6.8, columnspacing=1.0)
+    ] + [Patch(facecolor="#555555", label="Irrigated footprint")]
+    fig.legend(handles=leg_h, loc="lower left", bbox_to_anchor=(0.04, 0.022), ncol=6, frameon=False, fontsize=6.4, handlelength=1.0, columnspacing=0.85)
 
     pdf_p, png_p = ps.save_pub_figure(fig, out_dir, stem)
     plt.close(fig)
@@ -343,9 +357,9 @@ def build_fig_s7_spatial_anova(out_dir=cfg.FIGURES_OUT_DIR, stem="FigS7_spatial_
             if (vg + vs) > 1e-12:
                 ssp_rel[r, c] = 100.0 * vs / (vg + vs)
 
-    fig = plt.figure(figsize=(ps.COL_DOUBLE_W, 96.0 * ps.MM))
-    ax_a = fig.add_axes([0.075, 0.235, 0.435, 0.720])
-    ax_b = fig.add_axes([0.585, 0.215, 0.395, 0.745])
+    fig = plt.figure(figsize=(ps.COL_DOUBLE_W, 99.0 * ps.MM))
+    ax_a = fig.add_axes([0.075, 0.250, 0.435, 0.705])
+    ax_b = fig.add_axes([0.585, 0.240, 0.395, 0.720])
 
     # (a) North-to-south KG-zone Late (2076-2100) unbiased ANOVA stacked bars
     zones_ns = ["KG:BSh", "KG:Cfa", "KG:BSk", "KG:Cfb"]
@@ -399,7 +413,7 @@ def build_fig_s7_spatial_anova(out_dir=cfg.FIGURES_OUT_DIR, stem="FigS7_spatial_
     ps.add_north_arrow(ax_b, x_frac=0.91, y_frac=0.11, size_frac=0.085, fontsize=6.2)
     ps.add_panel_label(ax_b, "b", x=0.03, y=0.96, fontsize=8.5, halo=True)
 
-    cax = fig.add_axes([0.595, 0.095, 0.375, 0.024])
+    cax = fig.add_axes([0.595, 0.118, 0.375, 0.024])
     cb = fig.colorbar(im, cax=cax, orientation="horizontal")
     cb.set_ticks([0, 25, 50, 75, 100])
     cb.set_ticklabels(["0%\n(GCM)", "25%", "50%\n(equal)", "75%", "100%\n(SSP)"])
@@ -519,7 +533,7 @@ def build_fig_s8_otter_mechanics(out_dir=cfg.FIGURES_OUT_DIR, stem="FigS8_otter_
         frameon=False,
         fontsize=5.7,
         columnspacing=0.8,
-        handlelength=1.6,
+        handlelength=2.6,
     )
     ps.add_panel_label(ax_c, "c", x=0.03, y=0.96, fontsize=8.3)
 
