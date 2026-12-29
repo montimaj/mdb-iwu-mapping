@@ -10,7 +10,7 @@
 | `METHODS.md` | 1 | 12.1 KB | CC-BY-4.0 | Full method of record (equations, OTTER soil-water balance, harmonisation) |
 | `CITATION.cff` | 1 | 2.3 KB | Apache-2.0 | Machine-readable citation metadata (v1.0.0) |
 | `LICENSE` | 1 | 10.5 KB | Apache-2.0 | Apache License 2.0 governing bundled Python and Earth Engine code |
-| `NOTICE` | 1 | 1.8 KB | Apache-2.0 | Upstream software attributions (OTTER v1.0.1, OpenET/refet, pyCropWat) |
+| `NOTICE` | 1 | 1.9 KB | Apache-2.0 | Upstream software attributions (OTTER v1.0.1, OpenET/refet, pyCropWat) |
 | `historical_seasonal_table_s1.csv` | 1 | 5.9 KB | CC-BY-4.0 | Historical seasonal ETa, ET0, rainfall, ET0F, and CSIRO ref. IWU (2001-2024) |
 | `projected_seasonal_mdb_2025_2100.csv` | 1 | 927.9 KB | CC-BY-4.0 | Annual harmonised MDB & Griffith-Leeton IWU projections (8 GCMs x 4 SSPs x 76 seasons) |
 | `projected_period_summary_table5_s3.csv` | 1 | 3.8 KB | CC-BY-4.0 | Period-mean IWU, changes, inter-model & interannual spread, and +/-10% area bounds |

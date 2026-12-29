@@ -21,8 +21,10 @@ Upstream Software Attributions:
    12-month Australian irrigation-season (Sep-Apr) aggregation.
 
 2. ASCE Standardized Reference Evapotranspiration Packages (Apache License 2.0)
-   Runtime dependencies `openet-refet-gee` (v0.7.1) and `refet` (v0.5.0)
-   implement ASCE-EWRI (2005, 2025) Penman-Monteith reference ET.
+   Runtime dependencies `openet-refet-gee` v0.7.1 (Morton, 2025;
+   https://pypi.org/project/openet-refet-gee/) and `refet` v0.5.0
+   (Morton, 2026; https://pypi.org/project/refet/) implement
+   ASCE-EWRI (2005, 2025) Penman-Monteith reference ET.
 
 3. pyCropWat v1.3.0 (MIT License)
    Runtime dependency used for benchmark monthly effective-precipitation
