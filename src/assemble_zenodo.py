@@ -1,10 +1,12 @@
-"""Assemble the gitignored Zenodo v1.0.0 deposit bundle (`zenodo_release/`) and `MANIFEST.md`.
+"""Assemble the gitignored Zenodo v1.0.0 data deposit (`zenodo_release/`) and `MANIFEST.md`.
 
-Includes only derived outputs and Apache-2.0-licensed code (zero raw NASA,
-SILO, CSIRO, CMRSET, SLGA, or HydroSHEDS/HydroRIVERS redistribution) and stays well
-under Zenodo's 100-file / 50 GB limit by keeping primary summary files loose
-at top level and zipping multi-file collections (`cogs_seasonal.zip`,
-`figures.zip`, `evidence_tables.zip`, `code_v1.0.0.zip`).
+Includes only derived data outputs, publication figures, `Graphical_Abstract.png`,
+`DATA_DICTIONARY.md`, and `SHA256SUMS.txt` (zero raw NASA, SILO, CSIRO, CMRSET,
+SLGA, or HydroSHEDS/HydroRIVERS redistribution, and zero duplicates of markdown/
+license/code files already provided by the GitHub v1.0.0 release source zip).
+Keeps primary summary CSVs/NetCDF loose at top level and zips multi-file
+collections (`cogs_seasonal.zip`, `figures.zip`, `evidence_tables.zip`) to stay
+well under Zenodo's 100-file / 50 GB limit.
 """
 
 from __future__ import annotations
@@ -49,13 +51,9 @@ def assemble_zenodo() -> None:
         shutil.rmtree(ZDIR)
     ZDIR.mkdir(parents=True, exist_ok=True)
 
-    # 1. Loose top-level documentation, preview figure, & license metadata
+    # 1. Loose top-level visual preview (markdown/license/code live in the GitHub v1.0.0 source zip)
     loose_docs = [
         (cfg.FIGURES_OUT_DIR / "Graphical_Abstract.png", "Graphical_Abstract.png", "CC-BY-4.0", "Data-driven 2.5:1 Graphical Abstract preview image (300 DPI PNG)"),
-        (ROOT / "DATA_README.md", "DATA_README.md", "CC-BY-4.0", "Standalone Zenodo record documentation & upstream license audit"),
-        (ROOT / "METHODS.md", "METHODS.md", "CC-BY-4.0", "Full method of record (equations, OTTER soil-water balance, harmonisation)"),
-        (ROOT / "LICENSE", "LICENSE", "Apache-2.0", "Apache License 2.0 governing bundled Python and Earth Engine code"),
-        (ROOT / "NOTICE", "NOTICE", "Apache-2.0", "Upstream software attributions (OTTER v1.0.1, OpenET/refet, pyCropWat)"),
     ]
     # 2. Loose top-level primary datasets (immediately inspectable on Zenodo!)
     loose_data = [
@@ -112,34 +110,7 @@ def assemble_zenodo() -> None:
     n_ev = _zip_files(ZDIR / "evidence_tables.zip", ev_pairs)
     manifest_rows.append(("evidence_tables.zip", n_ev, (ZDIR / "evidence_tables.zip").stat().st_size, "CC-BY-4.0", "Validation tables, Jensen decomposition, SILO QDM diagnostics & params, KG transitions, and TABLES_SUMMARY.md"))
 
-    # (d) Clean source-code snapshot (strictly excluding paper/, raw data, HydroSHEDS, locks, caches)
-    code_pairs = []
-    for folder in ("src", "figures", "tests", "data/MDB_shapefile"):
-        for p in sorted((ROOT / folder).rglob("*")):
-            if not p.is_file():
-                continue
-            rel = p.relative_to(ROOT).as_posix()
-            if (
-                "__pycache__" in rel
-                or p.name in (".DS_Store", "Thumbs.db")
-                or p.suffix == ".lock"
-                or p.name.endswith(".sr.lock")
-                or rel.startswith("figures/data/")
-                or rel.startswith("figures/output/")
-                or rel in ("figures/CAPTIONS.md", "figures/generate_captions.py")
-                or p.name.startswith("institute_logos")
-            ):
-                continue
-            code_pairs.append((p, rel))
-    assert not any(arc.endswith((".lock", ".DS_Store")) for _, arc in code_pairs), "Lock/OS artifact leaked into code zip!"
-    for top in ("README.md", "METHODS.md", "DATA_README.md", "CHANGELOG.md", "CITATION.cff", ".zenodo.json", "LICENSE", "NOTICE", "pyproject.toml", "environment.yml", "data/README.md", "results/README.md"):
-        tp = ROOT / top
-        if tp.exists():
-            code_pairs.append((tp, top))
-    n_code = _zip_files(ZDIR / "code_v1.0.0.zip", code_pairs)
-    manifest_rows.append(("code_v1.0.0.zip", n_code, (ZDIR / "code_v1.0.0.zip").stat().st_size, "Apache-2.0", "Reproducible Python pipeline, figure scripts, pytest suite, environment files, and MDBA MDB shapefile"))
-
-    # 4. Write DATA_DICTIONARY.md inside zenodo_release/
+    # 4. Write DATA_DICTIONARY.md inside zenodo_release/ (unique data/COG/GEE schema)
     dd_md = """# Data Dictionary (`mdb-iwu-mapping` v1.0.0)
 
 ## Primary Tabular Columns
@@ -167,7 +138,7 @@ def assemble_zenodo() -> None:
 
 ## Public Google Earth Engine Assets (`projects/mdb-iwu/assets`)
 
-All 129 assets (125 images + 4 tables across 13 top-level paths) are publicly readable (`all_users_can_read: true`) with native band names preserved via `ee.data.startIngestion` and power the live Explorer App at `https://mdb-iwu.projects.earthengine.app/view/explorer` (source in `code_v1.0.0.zip` at `src/gee/mdb_iwu_explorer.js`):
+All 129 assets (125 images + 4 tables across 13 top-level paths) are publicly readable (`all_users_can_read: true`) with native band names preserved via `ee.data.startIngestion` and power the live Explorer App at `https://mdb-iwu.projects.earthengine.app/view/explorer` (source `src/gee/mdb_iwu_explorer.js` in the GitHub v1.0.0 source archive):
 
 - **ImageCollections:** `historical_seasonal_0p05deg` (24 images, 0.05 deg, 11 bands), `historical_monthly_clim_0p05deg` (8 images, 0.05 deg, 8 bands), `projected_period_summary_0p25deg` (12 images, 0.25 deg, 16 bands), `projected_seasonal_0p25deg` (76 images, 0.25 deg, 20 bands).
 - **Static Images:** `static_historical_context_0p05deg` (0.05 deg), `anova_uncertainty_0p25deg` (0.25 deg), `koppen_geiger_1km` (1 km), `modal_phenology_mdb_500m` (~500 m), `modal_phenology_griffith_30m` (30 m).
@@ -178,14 +149,14 @@ All 129 assets (125 images + 4 tables across 13 top-level paths) are publicly re
     dd_p.write_text(dd_md, encoding="utf-8")
     manifest_rows.append(("DATA_DICTIONARY.md", 1, dd_p.stat().st_size, "CC-BY-4.0", "Variable definitions, units, CRS, and NoData conventions"))
 
-    # 5. Write MANIFEST.md (both in repo root AND inside zenodo_release/)
-    total_files = len(manifest_rows) + 2  # + MANIFEST.md + SHA256SUMS.txt
+    # 5. Write MANIFEST.md in repo root (included in GitHub v1.0.0 source archive; not duplicated in zenodo_release/)
+    total_files = len(manifest_rows) + 1  # + SHA256SUMS.txt
     total_bytes = sum(r[2] for r in manifest_rows)
     lines = [
         "# Zenodo v1.0.0 Release Manifest (`10.5281/zenodo.25514394`)",
         "",
-        f"- **Deposit file count:** {total_files} top-level files (well below Zenodo's 100-file default cap)",
-        f"- **Approximate deposit size:** {_fmt_size(total_bytes)} (well below Zenodo's 50 GB limit)",
+        f"- **Data & figure bundle (`zenodo_release/`):** {total_files} top-level files ({_fmt_size(total_bytes)}, uploaded alongside the GitHub `v1.0.0` source-code archive for 15 total Zenodo files; well below Zenodo's 100-file / 50 GB limits).",
+        "- **Zero duplication:** Markdown documentation (`README.md`, `DATA_README.md`, `METHODS.md`, `MANIFEST.md`), `CITATION.cff`, `LICENSE`, `NOTICE`, and reproducible source code are supplied once via the GitHub `v1.0.0` release archive rather than duplicated loose in `zenodo_release/`.",
         "- **Third-party exclusion audit:** Verified zero raw NASA NetCDFs, raw CSIRO/SILO/CMRSET rasters, HydroSHEDS/HydroRIVERS basemaps, or `paper/` drafts bundled.",
         "",
         "| Top-Level File | Inner Files | Size | License | Contents |",
@@ -193,12 +164,11 @@ All 129 assets (125 images + 4 tables across 13 top-level paths) are publicly re
     ]
     for name, cnt, sz, lic, desc in manifest_rows:
         lines.append(f"| `{name}` | {cnt} | {_fmt_size(sz)} | {lic} | {desc} |")
-    lines.append("| `MANIFEST.md` | 1 | auto | CC-BY-4.0 | This bundle inventory and license manifest |")
-    lines.append("| `SHA256SUMS.txt` | 1 | auto | CC-BY-4.0 | SHA-256 cryptographic checksums for all deposit files |")
+    lines.append("| `SHA256SUMS.txt` | 1 | auto | CC-BY-4.0 | SHA-256 cryptographic checksums for all data/figure deposit files |")
+    lines.append("| GitHub `v1.0.0` source archive | repo | GitHub | Apache-2.0 | Complete Python pipeline, GEE scripts, figure scripts, 18 pytest checks, docs, `LICENSE`, `NOTICE`, and MDBA shapefile |")
     manifest_md = "\n".join(lines) + "\n"
     assert "\u2014" not in manifest_md
     (ROOT / "MANIFEST.md").write_text(manifest_md, encoding="utf-8")
-    shutil.copy2(ROOT / "MANIFEST.md", ZDIR / "MANIFEST.md")
 
     # 6. Write SHA256SUMS.txt covering every file in zenodo_release/
     checksum_lines = []
@@ -210,9 +180,10 @@ All 129 assets (125 images + 4 tables across 13 top-level paths) are publicly re
     # Safety assertions
     all_z_files = sorted(ZDIR.iterdir())
     assert len(all_z_files) < 100, f"Too many files for Zenodo: {len(all_z_files)}"
-    with zipfile.ZipFile(ZDIR / "code_v1.0.0.zip") as zf:
-        names = zf.namelist()
-        assert not any("hydrosheds" in n.lower() or "hydrorivers" in n.lower() or n.startswith("paper/") for n in names)
+    for zp in (ZDIR / "cogs_seasonal.zip", ZDIR / "figures.zip", ZDIR / "evidence_tables.zip"):
+        with zipfile.ZipFile(zp) as zf:
+            names = zf.namelist()
+            assert not any("hydrosheds" in n.lower() or "hydrorivers" in n.lower() or n.startswith("paper/") for n in names)
     print(f"[ZENODO] Assembled {len(all_z_files)} files ({_fmt_size(sum(p.stat().st_size for p in all_z_files))}) in zenodo_release/ & wrote MANIFEST.md")
 
 

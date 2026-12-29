@@ -24,7 +24,7 @@ This deposit archives the single-source-of-truth derived historical (2001-2024) 
 
 This Zenodo deposit applies a clean **dual-license carve-out**:
 - **Derived scientific datasets, tables, NetCDFs, COGs, and figures:** Creative Commons Attribution 4.0 International (**CC BY 4.0**).
-- **Bundled Python pipeline, tests, and plotting scripts (`code_v1.0.0.zip`):** **Apache License 2.0** (see `LICENSE` and `NOTICE`, including attribution for the OTTER v1.0.1 water-balance kernel in `src/otter_wb.py`).
+- **Bundled Python pipeline, tests, and plotting scripts (GitHub `v1.0.0` source archive):** **Apache License 2.0** (see `LICENSE` and `NOTICE`, including attribution for the OTTER v1.0.1 water-balance kernel in `src/otter_wb.py`).
 
 ### Upstream Attribution and Non-Redistribution Policy
 
@@ -61,7 +61,7 @@ The complete multi-resolution OTTER dataset (2001-2100) is mirrored as **129 pub
   - `projected_seasonal_0p25deg` (76 seasonal ensemble images, 2025-2100, 0.25 deg, 20 bands across all 4 SSPs)
 - **Static rasters:** `static_historical_context_0p05deg` (0.05 deg), `anova_uncertainty_0p25deg` (0.25 deg), `koppen_geiger_1km` (1 km), `modal_phenology_mdb_500m` (~500 m), `modal_phenology_griffith_30m` (30 m)
 - **Vector and summary FeatureCollections:** `mdb_boundary`, `griffith_leeton_bbox`, `basin_summary_seasonal` (404 rows), `basin_summary_periods_anova` (15 rows)
-- **Interactive Explorer App:** Live at [https://mdb-iwu.projects.earthengine.app/view/explorer](https://mdb-iwu.projects.earthengine.app/view/explorer) (no Earth Engine account required; source `src/gee/mdb_iwu_explorer.js` bundled in `code_v1.0.0.zip` and documented in `src/gee/README.md`), providing five exploration modes, Linked Split-Map Swipe comparisons, Basin/KG dashboards, and click-anywhere pixel charts.
+- **Interactive Explorer App:** Live at [https://mdb-iwu.projects.earthengine.app/view/explorer](https://mdb-iwu.projects.earthengine.app/view/explorer) (no Earth Engine account required; source `src/gee/mdb_iwu_explorer.js` included in the GitHub `v1.0.0` source archive and documented in `src/gee/README.md`), providing five exploration modes, Linked Split-Map Swipe comparisons, Basin/KG dashboards, and click-anywhere pixel charts.
 
 ---
 
