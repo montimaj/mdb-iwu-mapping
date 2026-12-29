@@ -1,14 +1,14 @@
 # Zenodo v1.0.0 Release Manifest (`10.5281/zenodo.25514394`)
 
 - **Deposit file count:** 20 top-level files (well below Zenodo's 100-file default cap)
-- **Approximate deposit size:** 47.96 MB (well below Zenodo's 50 GB limit)
+- **Approximate deposit size:** 48.47 MB (well below Zenodo's 50 GB limit)
 - **Third-party exclusion audit:** Verified zero raw NASA NetCDFs, raw CSIRO/SILO/CMRSET rasters, HydroSHEDS/HydroRIVERS basemaps, or `paper/` drafts bundled.
 
 | Top-Level File | Inner Files | Size | License | Contents |
 | :--- | ---: | ---: | :--- | :--- |
+| `Graphical_Abstract.png` | 1 | 518.5 KB | CC-BY-4.0 | Data-driven 2.5:1 Graphical Abstract preview image (300 DPI PNG) |
 | `DATA_README.md` | 1 | 8.4 KB | CC-BY-4.0 | Standalone Zenodo record documentation & upstream license audit |
 | `METHODS.md` | 1 | 12.1 KB | CC-BY-4.0 | Full method of record (equations, OTTER soil-water balance, harmonisation) |
-| `CITATION.cff` | 1 | 2.3 KB | Apache-2.0 | Machine-readable citation metadata (v1.0.0) |
 | `LICENSE` | 1 | 10.5 KB | Apache-2.0 | Apache License 2.0 governing bundled Python and Earth Engine code |
 | `NOTICE` | 1 | 1.9 KB | Apache-2.0 | Upstream software attributions (OTTER v1.0.1, OpenET/refet, pyCropWat) |
 | `historical_seasonal_table_s1.csv` | 1 | 5.9 KB | CC-BY-4.0 | Historical seasonal ETa, ET0, rainfall, ET0F, and CSIRO ref. IWU (2001-2024) |

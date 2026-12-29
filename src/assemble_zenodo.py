@@ -49,11 +49,11 @@ def assemble_zenodo() -> None:
         shutil.rmtree(ZDIR)
     ZDIR.mkdir(parents=True, exist_ok=True)
 
-    # 1. Loose top-level documentation & metadata
+    # 1. Loose top-level documentation, preview figure, & license metadata
     loose_docs = [
+        (cfg.FIGURES_OUT_DIR / "Graphical_Abstract.png", "Graphical_Abstract.png", "CC-BY-4.0", "Data-driven 2.5:1 Graphical Abstract preview image (300 DPI PNG)"),
         (ROOT / "DATA_README.md", "DATA_README.md", "CC-BY-4.0", "Standalone Zenodo record documentation & upstream license audit"),
         (ROOT / "METHODS.md", "METHODS.md", "CC-BY-4.0", "Full method of record (equations, OTTER soil-water balance, harmonisation)"),
-        (ROOT / "CITATION.cff", "CITATION.cff", "Apache-2.0", "Machine-readable citation metadata (v1.0.0)"),
         (ROOT / "LICENSE", "LICENSE", "Apache-2.0", "Apache License 2.0 governing bundled Python and Earth Engine code"),
         (ROOT / "NOTICE", "NOTICE", "Apache-2.0", "Upstream software attributions (OTTER v1.0.1, OpenET/refet, pyCropWat)"),
     ]
