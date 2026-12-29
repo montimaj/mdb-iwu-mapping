@@ -1,6 +1,6 @@
 # Method of Record (`METHODS.md`)
 
-This document records the authoritative mathematical definitions, spatial-grid harmonisation rules, continuous daily two-layer root-zone soil-water balance (OTTER v1.0.1), and multi-source climate bias-adjustment methodology implemented in [`src/`](src/README.md) for the Murray-Darling Basin (MDB) irrigation water use (IWU) study (2001-2100).
+This document records the authoritative mathematical definitions, spatial-grid harmonisation rules, continuous daily two-layer root-zone soil-water balance using the Open Tool for Tracking Effective Precipitation (OTTER v1.0.1), and multi-source climate bias-adjustment methodology implemented in [`src/`](src/README.md) for the Murray-Darling Basin (MDB) irrigation water use (IWU) study (2001-2100).
 
 ## 1. Irrigation-Season Calendar and Spatial Grids
 

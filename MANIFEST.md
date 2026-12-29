@@ -22,7 +22,7 @@
 | `cogs_seasonal.zip` | 4 | 73.3 KB | CC-BY-4.0 | Cloud-Optimized GeoTIFFs (0.25 deg) of Early/Middle/Late IWU, changes, and GCM sign agreement per SSP |
 | `figures.zip` | 43 | 42.13 MB | CC-BY-4.0 | All 21 publication figures (Arial Type 42 vector PDFs + 600 DPI PNGs; 300 DPI GA) and CAPTIONS.md |
 | `evidence_tables.zip` | 24 | 3.03 MB | CC-BY-4.0 | Validation tables, Jensen decomposition, SILO QDM diagnostics & params, KG transitions, and TABLES_SUMMARY.md |
-| `code_v1.0.0.zip` | 55 | 396.1 KB | Apache-2.0 | Reproducible Python pipeline, figure scripts, pytest suite, environment files, and MDBA MDB shapefile |
+| `code_v1.0.0.zip` | 55 | 396.2 KB | Apache-2.0 | Reproducible Python pipeline, figure scripts, pytest suite, environment files, and MDBA MDB shapefile |
 | `DATA_DICTIONARY.md` | 1 | 4.0 KB | CC-BY-4.0 | Variable definitions, units, CRS, and NoData conventions |
 | `MANIFEST.md` | 1 | auto | CC-BY-4.0 | This bundle inventory and license manifest |
 | `SHA256SUMS.txt` | 1 | auto | CC-BY-4.0 | SHA-256 cryptographic checksums for all deposit files |

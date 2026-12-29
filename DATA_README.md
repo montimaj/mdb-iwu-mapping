@@ -8,7 +8,7 @@
 
 ## 1. Overview of Archived Deliverables
 
-This deposit archives the single-source-of-truth derived historical (2001-2024) and SILO-harmonised CMIP6-projected (2025-2100) irrigation water use (IWU) datasets computed with the continuous daily two-layer root-zone soil-water balance model **OTTER v1.0.1** (Doherty et al., 2026) and CSIRO SLGA soils, together with Koppen-Geiger climate-zone breakdowns, multi-method ANOVA uncertainty decompositions, multiplicative cropping-shift sensitivity tables, Cloud-Optimized GeoTIFFs (COGs), publication figures, and complete reproducible Python and Earth Engine source code for Australia's Murray-Darling Basin (MDB).
+This deposit archives the single-source-of-truth derived historical (2001-2024) and SILO-harmonised CMIP6-projected (2025-2100) irrigation water use (IWU) datasets computed with the continuous daily two-layer root-zone soil-water balance model, **Open Tool for Tracking Effective Precipitation (OTTER v1.0.1; Doherty et al., 2026)**, and CSIRO SLGA soils, together with Koppen-Geiger climate-zone breakdowns, multi-method ANOVA uncertainty decompositions, multiplicative cropping-shift sensitivity tables, Cloud-Optimized GeoTIFFs (COGs), publication figures, and complete reproducible Python and Earth Engine source code for Australia's Murray-Darling Basin (MDB).
 
 ### Key Definitions and Data Caveats
 
