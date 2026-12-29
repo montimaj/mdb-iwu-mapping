@@ -1,6 +1,6 @@
 """Supplementary Figures S1-S5, S7-S8 (all single-source-of-truth from results/).
 
-  - FigS1_silo_harmonisation   : SILO vs NEX-GDDP-CMIP6 (raw vs harmonised) ASCE-PM ET0 and rain bias (MDB + KG)
+  - FigS1_silo_harmonisation   : 6-panel SILO bias-adjustment diagnostics (spatial ET0/rain bias maps, KG QDM curves, zone bars + 8-GCM spread)
   - FigS2_individual_gcms      : Individual 8-GCM projected IWU trajectories across all 4 SSPs
   - FigS3_validation_peff_mk   : Seasonal IWU validation (depth RMSD across 7 water-balance / Peff methods) + month-specific MK slopes
   - FigS4_kg_aridification     : 1991-2020 vs 2071-2099 Koppen-Geiger shifts over MDB irrigated land (SSP5-8.5 + shift bars)
@@ -34,57 +34,174 @@ MONTH_ABBR = [calendar.month_abbr[m] for m in cfg.IRRIGATION_MONTHS]
 
 
 def build_fig_s1_harmonisation(out_dir=cfg.FIGURES_OUT_DIR, stem="FigS1_silo_harmonisation"):
-    ps.apply_pub_style(font_size=7.6)
+    """Figure S1: Spatial raw bias maps (ET0 and rainfall), KG-zone QDM curves, and zone bars with 8-GCM spread."""
+    ps.apply_pub_style(font_size=7.2)
     diag = pd.read_csv(cfg.RESULTS_DIR / "silo_vs_cmip6_overlap_diagnostics.csv")
     fit = diag[diag["window"] == "Historical fit (2001-2014)"]
     oos = diag[diag["window"] == "Continuity check (2015-2024)"]
     regs = ["MDB"] + cfg.KG_MAJOR_ZONES
 
-    fig, (ax_a, ax_b, ax_c) = plt.subplots(1, 3, figsize=(ps.COL_DOUBLE_W, 70.0 * ps.MM))
-    fig.subplots_adjust(left=0.075, right=0.985, top=0.955, bottom=0.21, wspace=0.29)
+    mdb, states, riv_major = _load_mdb_context()
 
+    with xr.open_dataset(cfg.PROCESSED_DIR / "cmip6_overlap_monthly_0p25deg_2001_2024.nc") as ds_c:
+        times = ds_c["time"].to_index()
+        months = times.month.values
+        years = times.year.values
+        seas_yr = np.where(months >= 9, years + 1, years)
+        fit_m = np.isin(months, cfg.IRRIGATION_MONTHS) & (seas_yr >= 2001) & (seas_yr <= 2014)
+        et0_raw_m = np.nanmean(ds_c["et0_gcm_pm_mm"].values[:, fit_m], axis=(0, 1))
+        pr_raw_m = np.nanmean(ds_c["rain_gcm_mm"].values[:, fit_m], axis=(0, 1))
+        lats = ds_c["lat"].values
+        lons = ds_c["lon"].values
+    with xr.open_dataset(cfg.PROCESSED_DIR / "silo_reference_0p25deg_2001_2024.nc") as ds_s:
+        import warnings
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", category=RuntimeWarning)
+            et0_obs_m = np.nanmean(ds_s["et0_silo_pm_mm"].values[fit_m], axis=0)
+            pr_obs_m = np.nanmean(ds_s["rain_silo_mm"].values[fit_m], axis=0)
+    with xr.open_dataset(cfg.PROCESSED_DIR / "irrigated_area_0p25deg_annual.nc") as ds_a:
+        ia_mean = ds_a["mean_irrigated_area_km2"].values.astype(np.float64)
+    with xr.open_dataset(cfg.PROCESSED_DIR / "silo_qdm_harmonisation_params.nc") as ds_p:
+        q_all = ds_p["q"].values
+        q_sel = (q_all >= 0.05) & (q_all <= 0.95)
+        q_vals = q_all[q_sel]
+        kz_idx = ds_p["kg_zone_idx"].values
+        qdm_curves = {}
+        for zi, z in enumerate(ds_p["kg_zone"].values):
+            z_str = str(z)
+            zm = (kz_idx == zi) & np.isfinite(ia_mean) & (ia_mean > 0)
+            w = ia_mean[zm] / ia_mean[zm].sum()
+            sc = ds_p["et0_scale"].sel(month=cfg.IRRIGATION_MONTHS).values[:, :, zm]
+            sc_z = np.tensordot(sc, w, axes=([2], [0]))  # (gcm=8, month=8)
+            qs = ds_p["et0_q_silo"].sel(month=cfg.IRRIGATION_MONTHS, kg_zone=z_str).values[:, q_sel]
+            qg = ds_p["et0_q_gcm"].sel(month=cfg.IRRIGATION_MONTHS, kg_zone=z_str).values[:, :, q_sel]
+            # Ensemble-pooled Sep-Apr mean multiplicative QDM adjustment (%)
+            adj = np.nanmean((sc_z[:, :, None] * (qs[None, :, :] / np.maximum(qg, 0.25)) - 1.0) * 100.0, axis=(0, 1))
+            qdm_curves[z_str] = adj
+
+    irr_mask = np.isfinite(ia_mean) & (ia_mean > 0)
+    et0_bias_map = np.where(irr_mask & (et0_obs_m > 1e-6), 100.0 * (et0_raw_m - et0_obs_m) / np.where(et0_obs_m > 1e-6, et0_obs_m, np.nan), np.nan)
+    pr_bias_map = np.where(irr_mask & (pr_obs_m > 1e-6), 100.0 * (pr_raw_m - pr_obs_m) / np.where(pr_obs_m > 1e-6, pr_obs_m, np.nan), np.nan)
+    origin_dir = "upper" if lats[0] > lats[-1] else "lower"
+    extent = (lons.min() - 0.125, lons.max() + 0.125, lats.min() - 0.125, lats.max() + 0.125)
+    w_lim, s_lim, e_lim, n_lim = 138.5, -37.75, 152.5, -24.5
+
+    fig = plt.figure(figsize=(ps.COL_DOUBLE_W, 146.0 * ps.MM))
+
+    # Top row: (a) Raw ET0 bias map, (b) Raw rainfall bias map, (c) QDM adjustment curves by KG zone
+    ax_a = fig.add_axes([0.062, 0.595, 0.258, 0.365])
+    ax_b = fig.add_axes([0.352, 0.595, 0.258, 0.365])
+    ax_c = fig.add_axes([0.700, 0.595, 0.285, 0.365])
+
+    # Bottom row: (d) 2001-2014 ET0 bars + GCM dots, (e) 2015-2024 ET0 continuity, (f) 2001-2014 rainfall
+    ax_d = fig.add_axes([0.068, 0.115, 0.258, 0.285])
+    ax_e = fig.add_axes([0.398, 0.115, 0.258, 0.285])
+    ax_f = fig.add_axes([0.727, 0.115, 0.258, 0.285])
+
+    # --- Panel (a): Spatial Raw ASCE-PM ET0 bias vs SILO (2001-2014) ---
+    cmap_et0 = plt.get_cmap("RdBu_r").copy()
+    cmap_et0.set_bad(color=ps.NON_IRR_BG, alpha=0.0)
+    ax_a.set_facecolor("white")
+    mdb.plot(ax=ax_a, facecolor=ps.NON_IRR_BG, edgecolor="none", zorder=1)
+    states.boundary.plot(ax=ax_a, color="#b8b8b8", lw=0.32, ls="--", zorder=2)
+    riv_major.plot(ax=ax_a, color=ps.RIVER_BLUE, lw=0.35, alpha=0.45, zorder=3)
+    im_a = ax_a.imshow(et0_bias_map, extent=extent, origin=origin_dir, cmap=cmap_et0, vmin=-14.0, vmax=14.0, aspect="auto", interpolation="nearest", zorder=4)
+    mdb.boundary.plot(ax=ax_a, color=ps.SCI_INK, lw=0.70, zorder=5)
+    ax_a.set_xlim(w_lim, e_lim); ax_a.set_ylim(s_lim, n_lim)
+    ps.format_lon_lat_ticks(ax_a, lons=(140, 145, 150), lats=(-36, -32, -28), show_x=True, show_y=True)
+    ps.add_geodesic_scalebar(ax_a, lon0=138.85, lat0=-29.55, length_km=300.0, fontsize=5.0, lw=0.9)
+    ps.add_north_arrow(ax_a, x_frac=0.90, y_frac=0.11, size_frac=0.085, fontsize=5.8)
+    ps.add_panel_label(ax_a, "a", x=0.03, y=0.96, fontsize=8.5, halo=True)
+
+    cax_a = fig.add_axes([0.067, 0.515, 0.248, 0.015])
+    cb_a = fig.colorbar(im_a, cax=cax_a, orientation="horizontal", extend="both")
+    cb_a.set_ticks([-12, -6, 0, 6, 12])
+    cb_a.ax.tick_params(labelsize=5.9, length=2.0, pad=1.5)
+    cb_a.set_label(r"Raw ASCE-PM $\mathrm{ET}_{0}$ bias, 2001-2014 (%)", fontsize=6.3, labelpad=2.0)
+
+    # --- Panel (b): Spatial Raw Rainfall bias vs SILO (2001-2014) ---
+    cmap_pr = plt.get_cmap("BrBG").copy()
+    cmap_pr.set_bad(color=ps.NON_IRR_BG, alpha=0.0)
+    ax_b.set_facecolor("white")
+    mdb.plot(ax=ax_b, facecolor=ps.NON_IRR_BG, edgecolor="none", zorder=1)
+    states.boundary.plot(ax=ax_b, color="#b8b8b8", lw=0.32, ls="--", zorder=2)
+    riv_major.plot(ax=ax_b, color=ps.RIVER_BLUE, lw=0.35, alpha=0.45, zorder=3)
+    im_b = ax_b.imshow(pr_bias_map, extent=extent, origin=origin_dir, cmap=cmap_pr, vmin=-20.0, vmax=20.0, aspect="auto", interpolation="nearest", zorder=4)
+    mdb.boundary.plot(ax=ax_b, color=ps.SCI_INK, lw=0.70, zorder=5)
+    ax_b.set_xlim(w_lim, e_lim); ax_b.set_ylim(s_lim, n_lim)
+    ps.format_lon_lat_ticks(ax_b, lons=(140, 145, 150), lats=(-36, -32, -28), show_x=True, show_y=False)
+    ps.add_panel_label(ax_b, "b", x=0.03, y=0.96, fontsize=8.5, halo=True)
+
+    cax_b = fig.add_axes([0.357, 0.515, 0.248, 0.015])
+    cb_b = fig.colorbar(im_b, cax=cax_b, orientation="horizontal", extend="both")
+    cb_b.set_ticks([-20, -10, 0, 10, 20])
+    cb_b.ax.tick_params(labelsize=5.9, length=2.0, pad=1.5)
+    cb_b.set_label("Raw rainfall bias, 2001-2014 (%)", fontsize=6.3, labelpad=2.0)
+
+    # --- Panel (c): KG-zone quantile-mapping ET0 adjustment curves (Sep-Apr pooled) ---
+    markers_kg = {"BSh": "o", "BSk": "s", "Cfa": "^", "Cfb": "D"}
+    z_labels_kg = {"BSh": "BSh (north)", "BSk": "BSk (south-west)", "Cfa": "Cfa (east)", "Cfb": "Cfb (south-east)"}
+    ax_c.axhline(0.0, color=ps.SCI_INK, lw=0.65, ls="--", zorder=1)
+    for z in ("Cfa", "BSh", "BSk", "Cfb"):
+        ax_c.plot(
+            q_vals, qdm_curves[z],
+            color=ps.KG_COLORS[z], lw=1.45,
+            marker=markers_kg[z], ms=3.0, markevery=6,
+            markeredgecolor="white", markeredgewidth=0.35,
+            label=z_labels_kg[z], zorder=3,
+        )
+    ax_c.set_xlim(0.04, 0.96)
+    ax_c.set_xticks([0.1, 0.3, 0.5, 0.7, 0.9])
+    ax_c.set_ylim(-11.2, 2.8)
+    ax_c.set_xlabel(r"Empirical quantile probability ($\tau$)", fontsize=6.6)
+    ax_c.set_ylabel(r"QDM $\mathrm{ET}_{0}$ adjustment (%)", fontsize=6.8)
+    ax_c.grid(True, axis="y", alpha=0.5)
+    ax_c.spines["top"].set_visible(False); ax_c.spines["right"].set_visible(False)
+    ax_c.legend(
+        loc="upper center", bbox_to_anchor=(0.48, -0.185), ncol=2,
+        frameon=False, fontsize=6.0, handlelength=1.5, columnspacing=0.9,
+    )
+    ps.add_panel_label(ax_c, "c", x=0.03, y=0.96, fontsize=8.5)
+
+    # --- Bottom row: Zone-level bars + individual 8-GCM dots ---
     x = np.arange(len(regs))
+    gcm_offsets = np.linspace(-0.085, 0.085, len(cfg.ACTIVE_GCMS))
 
-    # (a) 2001-2014 ASCE-PM ET0 bias relative to SILO FAO-56/ASCE PM (raw vs harmonised)
-    g_fit = fit.groupby("region").mean(numeric_only=True).reindex(regs)
-    ax_a.bar(x - 0.18, g_fit["et0_raw_bias_pct"], width=0.34, color=ps.SCI_ORANGE, label="Raw GCM vs. SILO")
-    ax_a.bar(x + 0.18, g_fit["et0_harm_bias_pct"], width=0.34, color=ps.SCI_BLUE, label="Harmonised GCM vs. SILO")
-    ax_a.axhline(0, color=ps.SCI_INK, lw=0.65)
-    ax_a.margins(y=0.14)
-    ax_a.set_xticks(x); ax_a.set_xticklabels(regs)
-    ax_a.set_ylabel(r"ASCE-PM $\mathrm{ET}_{0}$ bias, 2001-2014 (%)")
-    ax_a.grid(True, axis="y", alpha=0.5); ax_a.spines["top"].set_visible(False); ax_a.spines["right"].set_visible(False)
-    ps.add_panel_label(ax_a, "a", x=0.02, y=0.96, fontsize=8.5)
+    def _plot_bar_panel(ax, df_win, raw_col, harm_col, ylabel, panel_lbl):
+        g_mean = df_win.groupby("region").mean(numeric_only=True).reindex(regs)
+        ax.bar(x - 0.19, g_mean[raw_col], width=0.35, color=ps.SCI_ORANGE, alpha=0.88, zorder=2)
+        ax.bar(x + 0.19, g_mean[harm_col], width=0.35, color=ps.SCI_BLUE, alpha=0.92, zorder=2)
+        for ri, reg in enumerate(regs):
+            sub_r = df_win[df_win["region"] == reg].set_index("gcm").reindex(cfg.ACTIVE_GCMS)
+            ax.scatter(
+                ri - 0.19 + gcm_offsets, sub_r[raw_col].values,
+                s=8.5, facecolor="#5a2100", edgecolor="white", lw=0.35, alpha=0.88, zorder=4,
+            )
+            ax.scatter(
+                ri + 0.19 + gcm_offsets, sub_r[harm_col].values,
+                s=8.5, facecolor="#08306b", edgecolor="white", lw=0.35, alpha=0.88, zorder=4,
+            )
+        ax.axhline(0.0, color=ps.SCI_INK, lw=0.65, zorder=3)
+        ax.margins(y=0.14)
+        ax.set_xticks(x); ax.set_xticklabels(regs, fontsize=6.6)
+        ax.set_ylabel(ylabel, fontsize=6.8)
+        ax.grid(True, axis="y", alpha=0.5)
+        ax.spines["top"].set_visible(False); ax.spines["right"].set_visible(False)
+        ps.add_panel_label(ax, panel_lbl, x=0.02, y=0.96, fontsize=8.5)
 
-    # (b) 2015-2024 ASCE-PM ET0 continuity bias (raw vs harmonised)
-    g_oos = oos.groupby("region").mean(numeric_only=True).reindex(regs)
-    ax_b.bar(x - 0.18, g_oos["et0_raw_bias_pct"], width=0.34, color=ps.SCI_ORANGE)
-    ax_b.bar(x + 0.18, g_oos["et0_harm_bias_pct"], width=0.34, color=ps.SCI_BLUE)
-    ax_b.axhline(0, color=ps.SCI_INK, lw=0.65)
-    ax_b.margins(y=0.14)
-    ax_b.set_xticks(x); ax_b.set_xticklabels(regs)
-    ax_b.set_ylabel(r"2015-2024 $\mathrm{ET}_{0}$ bias (%)")
-    ax_b.grid(True, axis="y", alpha=0.5); ax_b.spines["top"].set_visible(False); ax_b.spines["right"].set_visible(False)
-    ps.add_panel_label(ax_b, "b", x=0.02, y=0.96, fontsize=8.5)
-
-    # (c) Seasonal rainfall bias (2001-2014 fit: raw vs harmonised)
-    ax_c.bar(x - 0.18, g_fit["rain_raw_bias_pct"], width=0.34, color=ps.SCI_ORANGE)
-    ax_c.bar(x + 0.18, g_fit["rain_harm_bias_pct"], width=0.34, color=ps.SCI_BLUE)
-    ax_c.axhline(0, color=ps.SCI_INK, lw=0.65)
-    ax_c.margins(y=0.14)
-    ax_c.set_xticks(x); ax_c.set_xticklabels(regs)
-    ax_c.set_ylabel("Rainfall bias, 2001-2014 (%)")
-    ax_c.grid(True, axis="y", alpha=0.5); ax_c.spines["top"].set_visible(False); ax_c.spines["right"].set_visible(False)
-    ps.add_panel_label(ax_c, "c", x=0.02, y=0.96, fontsize=8.5)
+    _plot_bar_panel(ax_d, fit, "et0_raw_bias_pct", "et0_harm_bias_pct", r"ASCE-PM $\mathrm{ET}_{0}$ bias, 2001-2014 (%)", "d")
+    _plot_bar_panel(ax_e, oos, "et0_raw_bias_pct", "et0_harm_bias_pct", r"ASCE-PM $\mathrm{ET}_{0}$ bias, 2015-2024 (%)", "e")
+    _plot_bar_panel(ax_f, fit, "rain_raw_bias_pct", "rain_harm_bias_pct", "Rainfall bias, 2001-2014 (%)", "f")
 
     leg_h = [
-        Patch(facecolor=ps.SCI_ORANGE, label="Raw NEX-GDDP-CMIP6 (8-GCM mean)"),
-        Patch(facecolor=ps.SCI_BLUE, label="SILO-harmonised NEX-GDDP-CMIP6 (8-GCM mean)"),
+        Patch(facecolor=ps.SCI_ORANGE, alpha=0.88, label="Raw NEX-GDDP-CMIP6 (8-GCM mean)"),
+        Patch(facecolor=ps.SCI_BLUE, alpha=0.92, label="SILO-harmonised NEX-GDDP-CMIP6 (8-GCM mean)"),
+        Line2D([0], [0], marker="o", linestyle="none", ms=3.8, markerfacecolor="#222222", markeredgecolor="white", markeredgewidth=0.4, label="Individual GCMs (n = 8)"),
     ]
-    fig.legend(handles=leg_h, loc="lower center", bbox_to_anchor=(0.52, 0.012), ncol=2, frameon=False, fontsize=6.8, columnspacing=1.5)
+    fig.legend(handles=leg_h, loc="lower center", bbox_to_anchor=(0.52, 0.008), ncol=3, frameon=False, fontsize=6.4, columnspacing=1.2)
     pdf_p, png_p = ps.save_pub_figure(fig, out_dir, stem)
     plt.close(fig)
-    print(f"[FIG] Saved {pdf_p.name} & {png_p.name}", flush=True)
+    print(f"[FIG] Saved {pdf_p.name} & {png_p.name} (fonts={ps.audit_pdf_fonts(pdf_p)})", flush=True)
 
 
 def build_fig_s2_individual_gcms(out_dir=cfg.FIGURES_OUT_DIR, stem="FigS2_individual_gcms"):
