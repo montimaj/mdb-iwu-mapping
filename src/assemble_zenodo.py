@@ -150,7 +150,7 @@ def assemble_zenodo() -> None:
 - `Period`: Projection horizon (`Early (2025-2050)`, `Middle (2051-2075)`, `Late (2076-2100)`).
 - `KG_Zone`: Historical Koppen-Geiger modeling stratum from Beck et al. (2023) (`BSh`, `BSk`, `Cfa`, `Cfb`; minor `<0.9%` fringe classes merged into adjacent strata).
 - `Irrigated_Area_km2` / `irrigated_area_km2`: Geodesic irrigated area (`km2`; 24-season mean `8,630.47 km2` MDB, `893.20 km2` Griffith-Leeton).
-- `IWU_GL`: Seasonal irrigation water use (synonymous with net irrigation consumptive use; `GL`, `1 GL = 10^6 m3 = 10^3 mm km2`), excluding conveyance and application losses.
+- `IWU_GL`: Seasonal irrigation water use (synonymous with irrigation consumptive use; `GL`, `1 GL = 10^6 m3 = 10^3 mm km2`), excluding conveyance and application losses.
 - `IWR_mm`: Irrigated-area-weighted seasonal IWU depth (`mm season-1`).
 - `ET0_harm_mm`, `ETa_harm_mm`, `Rainfall_harm_mm`, `Peff_harm_mm`: SILO-harmonised seasonal reference ET, actual ET, rainfall, and daily OTTER v1.0.1 effective precipitation (`mm season-1`).
 - `Runoff_mm`, `DeepPerc_mm` (projected CSV) and `otter_ro_mm`, `otter_dperc_mm` (historical and validation CSVs): Seasonal surface runoff and deep percolation from the continuous daily two-layer OTTER root-zone soil-water balance (`mm season-1`).

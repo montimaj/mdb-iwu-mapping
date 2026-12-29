@@ -838,7 +838,7 @@ sidebar.add(inspectorPanel);
 sidebar.add(divider());
 sidebar.add(heading('Scientific Scope and Key Caveats', '12px'));
 sidebar.add(ui.Label(
-  '1. IWU definition: IWU is synonymous with net irrigation consumptive use (Ott et al., 2024), computed from daily OTTER applied-water ET_aw x irrigated area (GL) and excluding conveyance, seepage, and on-farm application losses.',
+  '1. IWU definition: IWU is synonymous with irrigation consumptive use (Ott et al., 2024), computed from daily OTTER applied-water ET_aw x irrigated area (GL) and excluding conveyance, seepage, and on-farm application losses.',
   {fontSize: '10.5px', color: INK, margin: '2px 0 3px 0'}
 ));
 sidebar.add(ui.Label(
