@@ -2,8 +2,8 @@
 
 Reads `data/processed/gee_staging/gee_asset_manifest.json` produced by
 `src/gee/export_gee_assets.py`, uploads every COG and table to GCS bucket
-`gs://mdb-iwu-mapping-474718/`, creates GEE folders/collections under
-`projects/irrigation-status-474718/assets/mdb_iwu/`, submits `ee.data.startIngestion`
+`gs://mdb-iwu-staging/`, creates GEE folders/collections under
+`projects/mdb-iwu/assets/`, submits `ee.data.startIngestion`
 (preserving exact band IDs, per-band pyramiding policies, timestamps, and
 properties) and `ee.data.startTableIngestion`, waits for all tasks to finish,
 and sets public read ACLs (`all_users_can_read: true`) across every asset so
@@ -159,7 +159,9 @@ def _poll_operations(op_names: Dict[str, str], poll_interval: float = 10.0) -> N
 
 def set_all_public_acls(manifest: Dict) -> None:
     """Recursively set `all_users_can_read: true` on folder, collections, images, and tables."""
-    targets: List[str] = [manifest["asset_root"]]
+    targets: List[str] = []
+    if not manifest["asset_root"].rstrip("/").endswith("/assets"):
+        targets.append(manifest["asset_root"])
     targets.extend(manifest["collections"])
     targets.extend(item["asset_id"] for item in manifest["tables"])
     # Also set on top-level static images (not inside collections)
@@ -208,8 +210,9 @@ def upload_and_ingest(
             if i % 25 == 0 or i == len(all_files):
                 print(f"  [GEE-UPLOAD] GCS upload {i}/{len(all_files)} ({time.time() - t0:.1f}s)", flush=True)
 
-    # 2. Ensure GEE folder & ImageCollections exist
-    _ensure_ee_container(manifest["asset_root"], "FOLDER")
+    # 2. Ensure GEE folder (if nested) & ImageCollections exist
+    if not manifest["asset_root"].rstrip("/").endswith("/assets"):
+        _ensure_ee_container(manifest["asset_root"], "FOLDER")
     for col_id in manifest["collections"]:
         _ensure_ee_container(col_id, "IMAGE_COLLECTION")
 

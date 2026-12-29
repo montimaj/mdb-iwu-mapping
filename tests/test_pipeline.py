@@ -306,13 +306,13 @@ def test_zero_em_dashes_in_repo_code_and_docs():
 
 
 def test_gee_explorer_script_es5_and_asset_hygiene():
-    """Verify src/gee/mdb_iwu_explorer.js targets irrigation-status-474718 and avoids ES6 syntax."""
+    """Verify src/gee/mdb_iwu_explorer.js targets mdb-iwu and avoids ES6 syntax."""
     import re
 
     js_path = cfg.REPO_ROOT / "src" / "gee" / "mdb_iwu_explorer.js"
     assert js_path.exists()
     txt = js_path.read_text(encoding="utf-8")
-    assert "projects/irrigation-status-474718/assets/mdb_iwu" in txt
+    assert "projects/mdb-iwu/assets" in txt
     assert "\u2014" not in txt
     code_only = re.sub(r"/\*.*?\*/", "", txt, flags=re.DOTALL)
     code_only = re.sub(r"//.*", "", code_only)

@@ -232,10 +232,10 @@ KG_MINOR_MERGE_MAP: Dict[str, str] = {
 # Upstream data portals, Earth Engine catalog IDs, and Zenodo DOI
 # ---------------------------------------------------------------------------
 EE_PROJECT_ENV = "EE_PROJECT"
-EE_PROJECT_FALLBACK = "irrigation-status-474718"
+EE_PROJECT_FALLBACK = "mdb-iwu"
 EE_HIGH_VOLUME_URL = "https://earthengine-highvolume.googleapis.com"
-GEE_ASSET_ROOT = f"projects/{EE_PROJECT_FALLBACK}/assets/mdb_iwu"
-GCS_STAGING_BUCKET = "mdb-iwu-mapping-474718"
+GEE_ASSET_ROOT = f"projects/{EE_PROJECT_FALLBACK}/assets"
+GCS_STAGING_BUCKET = "mdb-iwu-staging"
 GEE_STAGING_DIR = PROCESSED_DIR / "gee_staging"
 
 # GEE main catalog assets (cite Gorelick et al., 2017)

@@ -2,8 +2,9 @@
  * MDB-IWU Explorer: Historical (2001-2024) and SILO-Harmonised CMIP6-Projected
  * (2025-2100) Irrigation Water Use Atlas for Australia's Murray-Darling Basin.
  *
- * Cloud Project: irrigation-status-474718
- * Asset Root:    projects/irrigation-status-474718/assets/mdb_iwu
+ * Live App:      https://mdb-iwu.projects.earthengine.app/view/explorer
+ * Cloud Project: mdb-iwu
+ * Asset Root:    projects/mdb-iwu/assets
  *
  * Paste into the Earth Engine Code Editor (https://code.earthengine.google.com/)
  * and click Apps -> Publish. Viewers do NOT need an Earth Engine account once
@@ -40,7 +41,7 @@
  */
 
 // ------------------------------------------------------------------ assets
-var ASSET_ROOT = 'projects/irrigation-status-474718/assets/mdb_iwu';
+var ASSET_ROOT = 'projects/mdb-iwu/assets';
 
 var HIST_SEAS_COL   = ee.ImageCollection(ASSET_ROOT + '/historical_seasonal_0p05deg');
 var HIST_CLIM_COL   = ee.ImageCollection(ASSET_ROOT + '/historical_monthly_clim_0p05deg');

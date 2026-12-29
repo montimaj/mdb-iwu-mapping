@@ -51,9 +51,9 @@ No raw third-party datasets are redistributed in this archive. Users can reprodu
 
 ## 3. Public Google Earth Engine Assets and Interactive Explorer App
 
-The complete multi-resolution OTTER dataset (2001-2100) is mirrored as **129 public Google Earth Engine assets** (125 images and 4 vector/summary tables across 13 top-level entries, all configured with `all_users_can_read: true`) under Cloud Project `irrigation-status-474718`:
+The complete multi-resolution OTTER dataset (2001-2100) is mirrored as **129 public Google Earth Engine assets** (125 images and 4 vector/summary tables across 13 top-level entries, all configured with `all_users_can_read: true`) under Cloud Project `mdb-iwu`:
 
-- **Asset root:** `projects/irrigation-status-474718/assets/mdb_iwu`
+- **Asset root:** `projects/mdb-iwu/assets`
 - **ImageCollections:**
   - `historical_seasonal_0p05deg` (24 seasonal images, 2001-2024, 0.05 deg, 11 bands: `iwu_gl`, `iwr_mm`, `ref_iwu_gl`, `ref_iwr_mm`, `bias_iwu_gl`, `eta_mm`, `et0_mm`, `rain_mm`, `peff_mm`, `etof`, `irrigated_area_km2`)
   - `historical_monthly_clim_0p05deg` (8 Sep-Apr climatology images, 0.05 deg, 8 bands)
@@ -61,7 +61,7 @@ The complete multi-resolution OTTER dataset (2001-2100) is mirrored as **129 pub
   - `projected_seasonal_0p25deg` (76 seasonal ensemble images, 2025-2100, 0.25 deg, 20 bands across all 4 SSPs)
 - **Static rasters:** `static_historical_context_0p05deg` (0.05 deg), `anova_uncertainty_0p25deg` (0.25 deg), `koppen_geiger_1km` (1 km), `modal_phenology_mdb_500m` (~500 m), `modal_phenology_griffith_30m` (30 m)
 - **Vector and summary FeatureCollections:** `mdb_boundary`, `griffith_leeton_bbox`, `basin_summary_seasonal` (404 rows), `basin_summary_periods_anova` (15 rows)
-- **Interactive Explorer App:** `src/gee/mdb_iwu_explorer.js` (bundled in `code_v1.0.0.zip` and documented in `src/gee/README.md`) provides five exploration modes, Linked Split-Map Swipe comparisons, Basin/KG dashboards, and click-anywhere pixel charts.
+- **Interactive Explorer App:** Live at [https://mdb-iwu.projects.earthengine.app/view/explorer](https://mdb-iwu.projects.earthengine.app/view/explorer) (no Earth Engine account required; source `src/gee/mdb_iwu_explorer.js` bundled in `code_v1.0.0.zip` and documented in `src/gee/README.md`), providing five exploration modes, Linked Split-Map Swipe comparisons, Basin/KG dashboards, and click-anywhere pixel charts.
 
 ---
 

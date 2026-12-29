@@ -1,11 +1,12 @@
 # `src/gee/`: Google Earth Engine Pipeline and Explorer App
 
-**Google Cloud Project:** `irrigation-status-474718`  
-**GCS Staging Bucket:** `gs://mdb-iwu-mapping-474718/`  
-**Public Earth Engine Asset Root:** `projects/irrigation-status-474718/assets/mdb_iwu`  
+**Live Explorer App:** [https://mdb-iwu.projects.earthengine.app/view/explorer](https://mdb-iwu.projects.earthengine.app/view/explorer)  
+**Google Cloud Project:** `mdb-iwu`  
+**GCS Staging Bucket:** `gs://mdb-iwu-staging/`  
+**Public Earth Engine Asset Root:** `projects/mdb-iwu/assets`  
 **Explorer App Script:** `src/gee/mdb_iwu_explorer.js`
 
-Paste [`mdb_iwu_explorer.js`](mdb_iwu_explorer.js) into the [Earth Engine Code Editor](https://code.earthengine.google.com/), click **Run** to verify all layers and charts, then click **Apps -> Publish**. Because every asset under `projects/irrigation-status-474718/assets/mdb_iwu` has `all_users_can_read: true`, viewers do **not** need an Earth Engine account to use the published App.
+The interactive Explorer App is published live at [https://mdb-iwu.projects.earthengine.app/view/explorer](https://mdb-iwu.projects.earthengine.app/view/explorer). Because every asset under `projects/mdb-iwu/assets` has `all_users_can_read: true`, viewers do **not** need an Earth Engine account to explore the dataset. To inspect or republish from source, paste [`mdb_iwu_explorer.js`](mdb_iwu_explorer.js) into the [Earth Engine Code Editor](https://code.earthengine.google.com/), click **Run**, then click **Apps -> Publish**.
 
 ---
 
@@ -17,8 +18,8 @@ Paste [`mdb_iwu_explorer.js`](mdb_iwu_explorer.js) into the [Earth Engine Code E
 | `fetch_cmip6_s3_worker.py` | Multi-process AWS Open Data S3 subsetter (`s3://nex-gddp-cmip6`, v2.0) computing 12-month daily MDB ASCE-PM `et0_pm` (via `refet.Daily` + MERIT DEM) and `pr_mm` for `ssp126` and `ssp370` (2023-2100) in identical schema to `fetch_cmip6_gee.py`. | `data/raw/nex_gddp_daily_asce_pm/` |
 | `fetch_cmrset_gee.py` | Server-side 30 m GEE extraction of 12-month `TERN/AET/CMRSET_LANDSAT_V2_2` (Guerschman et al., 2022; Gorelick et al., 2017) over annual-masked CSIRO irrigated pixels across 296 months (2000-2024). | `data/processed/cmrset_eta_0p05deg_monthly_all12_2000_2024.nc` |
 | `export_gee_assets.py` | Builds Cloud-Optimized GeoTIFFs (internal tiling, DEFLATE compression, overviews, exact NaN / 0 nodata) and vector/summary FeatureCollection tables covering the complete 2001-2100 dataset, cross-checked against `results/`. | `data/processed/gee_staging/` + `gee_asset_manifest.json` |
-| `upload_gee_assets.py` | Uploads staged COGs and tables to `gs://mdb-iwu-mapping-474718/`, ingests into `projects/irrigation-status-474718/assets/mdb_iwu/` via `ee.data.startIngestion` and `ee.data.startTableIngestion` with exact named bands and per-band pyramiding policies (`MEAN` / `MODE`), waits for completion, and sets `all_users_can_read: true`. | GCS bucket + 13 public GEE assets (125 images, 4 tables) |
-| `mdb_iwu_explorer.js` | Interactive Google Earth Engine App visualizing all five dataset modes, Linked Split-Map Swipe comparisons, Basin/KG-zone summary dashboards, and per-pixel multi-SSP / historical / monthly `ET0F` charts. | Earth Engine Code Editor App |
+| `upload_gee_assets.py` | Uploads staged COGs and tables to `gs://mdb-iwu-staging/`, ingests into `projects/mdb-iwu/assets/` via `ee.data.startIngestion` and `ee.data.startTableIngestion` with exact named bands and per-band pyramiding policies (`MEAN` / `MODE`), waits for completion, and sets `all_users_can_read: true`. | GCS bucket + 13 public GEE assets (125 images, 4 tables) |
+| `mdb_iwu_explorer.js` | Interactive Google Earth Engine App visualizing all five dataset modes, Linked Split-Map Swipe comparisons, Basin/KG-zone summary dashboards, and per-pixel multi-SSP / historical / monthly `ET0F` charts. | [Live GEE Explorer App](https://mdb-iwu.projects.earthengine.app/view/explorer) |
 
 ---
 
@@ -26,7 +27,7 @@ Paste [`mdb_iwu_explorer.js`](mdb_iwu_explorer.js) into the [Earth Engine Code E
 
 All image assets are ingested directly with `ee.data.startIngestion` using explicit `bands` manifests, so **exact descriptive band names survive natively** (no `b1, b2, ...` renaming required) alongside per-band `MEAN` (continuous) and `MODE` (categorical) pyramiding policies.
 
-| Asset ID (`projects/irrigation-status-474718/assets/mdb_iwu/...`) | Type | Count | Resolution | Key Bands / Properties |
+| Asset ID (`projects/mdb-iwu/assets/...`) | Type | Count | Resolution | Key Bands / Properties |
 | :--- | :--- | ---: | :--- | :--- |
 | `historical_seasonal_0p05deg` | ImageCollection | 24 | 0.05 deg (~5 km) | `iwu_gl`, `iwr_mm`, `ref_iwu_gl`, `ref_iwr_mm`, `bias_iwu_gl`, `eta_mm`, `et0_mm`, `rain_mm`, `peff_mm`, `etof`, `irrigated_area_km2` (`season`: 2001-2024) |
 | `historical_monthly_clim_0p05deg` | ImageCollection | 8 | 0.05 deg (~5 km) | `etof_mean`, `etof_iqr`, `eta_mm`, `et0_mm`, `rain_mm`, `peff_mm`, `iwr_mm`, `iwu_gl` (`month_label`: Sep-Apr) |
@@ -61,14 +62,14 @@ All image assets are ingested directly with `ee.data.startIngestion` using expli
 # 1. Export full-dataset COGs and tables to data/processed/gee_staging/
 python -m src.gee.export_gee_assets
 
-# 2. Upload to gs://mdb-iwu-mapping-474718/ and ingest into GEE with public ACLs
+# 2. Upload to gs://mdb-iwu-staging/ and ingest into GEE with public ACLs
 python -m src.gee.upload_gee_assets
 
 # 3. Verify asset counts, band names, and public ACLs
 python - <<'PY'
 import ee
-ee.Initialize(project='irrigation-status-474718')
-root = 'projects/irrigation-status-474718/assets/mdb_iwu'
+ee.Initialize(project='mdb-iwu')
+root = 'projects/mdb-iwu/assets'
 for col, exp in [
     ('historical_seasonal_0p05deg', 24),
     ('historical_monthly_clim_0p05deg', 8),

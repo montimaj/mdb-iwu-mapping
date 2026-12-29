@@ -2,6 +2,7 @@
 
 [![Target journal: JEM](https://img.shields.io/badge/target%20journal-Journal%20of%20Environmental%20Management-E9711C)](METHODS.md)
 [![Zenodo](https://img.shields.io/badge/Zenodo-10.5281%2Fzenodo.25514394-1682D4)](https://doi.org/10.5281/zenodo.25514394)
+[![GEE Explorer App](https://img.shields.io/badge/GEE%20App-MDB--IWU%20Explorer-0F6E6E)](https://mdb-iwu.projects.earthengine.app/view/explorer)
 [![Code license: Apache-2.0](https://img.shields.io/badge/code-Apache--2.0-6F42C1)](LICENSE)
 [![Data license: CC BY 4.0](https://img.shields.io/badge/data-CC%20BY%204.0-6F42C1)](https://creativecommons.org/licenses/by/4.0/)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white)](environment.yml)
@@ -77,7 +78,9 @@ python3 -m src.assemble_zenodo
 
 ## Public Google Earth Engine Assets and Explorer App
 
-The full 2001-2100 multi-resolution OTTER dataset is published as **129 public Earth Engine assets** (`all_users_can_read: true`) under Cloud Project `irrigation-status-474718` (`projects/irrigation-status-474718/assets/mdb_iwu/`), covering `historical_seasonal_0p05deg` (24 images), `historical_monthly_clim_0p05deg` (8 images), `projected_period_summary_0p25deg` (12 images), `projected_seasonal_0p25deg` (76 images), five static rasters (`static_historical_context_0p05deg`, `anova_uncertainty_0p25deg`, `koppen_geiger_1km`, `modal_phenology_mdb_500m`, `modal_phenology_griffith_30m`), and four FeatureCollections (`mdb_boundary`, `griffith_leeton_bbox`, `basin_summary_seasonal`, `basin_summary_periods_anova`). See [`src/gee/README.md`](src/gee/README.md) for the full band schema and interactive Explorer App (`src/gee/mdb_iwu_explorer.js`) publishing steps.
+**Live Interactive Explorer App:** [https://mdb-iwu.projects.earthengine.app/view/explorer](https://mdb-iwu.projects.earthengine.app/view/explorer) (no Earth Engine account required).
+
+The full 2001-2100 multi-resolution OTTER dataset is published as **129 public Earth Engine assets** (`all_users_can_read: true`) under Cloud Project `mdb-iwu` (`projects/mdb-iwu/assets/`), covering `historical_seasonal_0p05deg` (24 images), `historical_monthly_clim_0p05deg` (8 images), `projected_period_summary_0p25deg` (12 images), `projected_seasonal_0p25deg` (76 images), five static rasters (`static_historical_context_0p05deg`, `anova_uncertainty_0p25deg`, `koppen_geiger_1km`, `modal_phenology_mdb_500m`, `modal_phenology_griffith_30m`), and four FeatureCollections (`mdb_boundary`, `griffith_leeton_bbox`, `basin_summary_seasonal`, `basin_summary_periods_anova`). See [`src/gee/README.md`](src/gee/README.md) for the full band schema and Explorer App source (`src/gee/mdb_iwu_explorer.js`).
 
 ## Project Structure
 
@@ -106,7 +109,7 @@ mdb-iwu-mapping/
 │   ├── plot_style.py                  # Arial Type 42 PDF style, geodesic scalebars, automated layout checks
 │   ├── fetch_inputs.py                # CSIRO 73785, CSIRO SLGA, SILO, Beck KG, FAO HWSD v2 (GEE Comm. Cat.)
 │   ├── fetch_silo_fast.py             # Fast HDF5 byte-range HTTP reader for 12-month SILO S3 daily grids
-│   ├── gee/                           # Google Earth Engine scripts & Explorer App (irrigation-status-474718)
+│   ├── gee/                           # Google Earth Engine scripts & Explorer App (mdb-iwu)
 │   │   ├── README.md                  # Asset inventory, band schema, public ACLs, & App publishing guide
 │   │   ├── fetch_cmip6_gee.py         # GEE NASA/GDDP-CMIP6 daily ASCE-PM ET0 fetcher (openet-refet-gee + MERIT DEM)
 │   │   ├── fetch_cmip6_s3_worker.py   # Multi-process AWS Open Data S3 ASCE-PM worker (refet, ssp126, ssp370 v2.0)

@@ -6,7 +6,7 @@ overviews, exact NaN or 0 nodata) and FeatureCollection tables under
 `data/processed/gee_staging/`, alongside a deterministic `gee_asset_manifest.json`
 consumed by `src/gee/upload_gee_assets.py`.
 
-Asset Inventory (under `projects/irrigation-status-474718/assets/mdb_iwu/`):
+Asset Inventory (under `projects/mdb-iwu/assets/`):
   1. `historical_seasonal_0p05deg`       (ImageCollection, 24 images, WY2001-WY2024, 11 bands)
   2. `historical_monthly_clim_0p05deg`   (ImageCollection, 8 images, Sep-Apr 24-yr mean, 8 bands)
   3. `projected_period_summary_0p25deg`  (ImageCollection, 12 images, 4 SSPs x 3 periods, 16 bands)
