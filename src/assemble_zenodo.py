@@ -5,7 +5,7 @@ Includes only derived data outputs, publication figures, `Graphical_Abstract.png
 SLGA, or HydroSHEDS/HydroRIVERS redistribution, and zero duplicates of markdown/
 license/code files already provided by the GitHub v1.0.0 release source zip).
 Keeps primary summary CSVs/NetCDF loose at top level and zips multi-file
-collections (`cogs_seasonal.zip`, `figures.zip`, `evidence_tables.zip`) to stay
+collections (`cogs_2001_2100.zip`, `figures.zip`, `evidence_tables.zip`) to stay
 well under Zenodo's 100-file / 50 GB limit.
 """
 
@@ -65,6 +65,8 @@ def assemble_zenodo() -> None:
         (cfg.RESULTS_DIR / "phenology_sensitivity_mdb_table6.csv", "phenology_sensitivity_mdb_table6.csv", "CC-BY-4.0", "MDB multiplicative crop-composition sensitivity (Table 7)"),
         (cfg.RESULTS_DIR / "phenology_sensitivity_griffith_table_s4.csv", "phenology_sensitivity_griffith_table_s4.csv", "CC-BY-4.0", "Griffith-Leeton multiplicative crop-composition sensitivity (Table S4)"),
         (cfg.RESULTS_DIR / "projected_spatial_period_maps.nc", "projected_spatial_period_maps.nc", "CC-BY-4.0", "0.25-deg spatial ensemble-mean IWU, period deltas, and inter-GCM sign-agreement NetCDF"),
+        (cfg.PROCESSED_DIR / "historical_otter_0p05deg_2001_2024.nc", "historical_otter_0p05deg_2001_2024.nc", "CC-BY-4.0", "Continuous historical (2001-2024, 24 seasons) 0.05-deg OTTER daily water-balance NetCDF cube"),
+        (cfg.PROCESSED_DIR / "projected_seasonal_cubes_0p25deg_2025_2100.nc", "projected_seasonal_cubes_0p25deg_2025_2100.nc", "CC-BY-4.0", "Continuous projected (2025-2100, 76 seasons x 4 SSPs x 8 individual GCMs) 0.25-deg OTTER NetCDF cube"),
     ]
 
     manifest_rows = []
@@ -74,10 +76,29 @@ def assemble_zenodo() -> None:
         manifest_rows.append((dst_name, 1, dst.stat().st_size, lic, desc))
 
     # 3. Zipped collections (stay well under Zenodo's 100-file cap!)
-    # (a) COG GeoTIFFs
-    cog_files = sorted((cfg.PROCESSED_DIR / "cogs").glob("*.tif"))
-    n_cog = _zip_files(ZDIR / "cogs_seasonal.zip", [(p, p.name) for p in cog_files])
-    manifest_rows.append(("cogs_seasonal.zip", n_cog, (ZDIR / "cogs_seasonal.zip").stat().st_size, "CC-BY-4.0", "Cloud-Optimized GeoTIFFs (0.25 deg) of Early/Middle/Late IWU, changes, and GCM sign agreement per SSP"))
+    # (a) Full continuous 2001-2100 Cloud-Optimized GeoTIFF archive (125 COGs + band manifest, 1:1 mirror of public GEE assets)
+    cog_subdirs = (
+        "historical_seasonal_0p05deg",
+        "historical_monthly_clim_0p05deg",
+        "projected_seasonal_0p25deg",
+        "projected_period_summary_0p25deg",
+        "static",
+    )
+    cog_pairs = []
+    for sub in cog_subdirs:
+        for p in sorted((cfg.GEE_STAGING_DIR / sub).glob("*.tif")):
+            cog_pairs.append((p, f"{sub}/{p.name}"))
+    manifest_json = cfg.GEE_STAGING_DIR / "gee_asset_manifest.json"
+    if manifest_json.exists():
+        cog_pairs.append((manifest_json, "gee_asset_manifest.json"))
+    n_cog = _zip_files(ZDIR / "cogs_2001_2100.zip", cog_pairs)
+    manifest_rows.append((
+        "cogs_2001_2100.zip",
+        n_cog,
+        (ZDIR / "cogs_2001_2100.zip").stat().st_size,
+        "CC-BY-4.0",
+        "All 125 continuous 2001-2100 Cloud-Optimized GeoTIFFs (24 historical 5 km annual, 8 monthly clim., 76 projected 0.25 deg annual, 12 period summaries, 5 static rasters) plus band manifest",
+    ))
 
     # (b) Publication figures (all 21 PDFs + 21 PNGs + optional CAPTIONS.md; excludes 500x200 preview & HydroSHEDS basemaps)
     fig_pairs = [
@@ -129,12 +150,19 @@ def assemble_zenodo() -> None:
 - `eta2_*_pct`, `unbiased_var_*_pct`, `bosshard4_*_pct`, `annual_share_*_pct`: Two-way and three-component ANOVA variance shares (`%`, summing strictly to `100.0%`).
 - `Fp_Early`, `Fp_Middle`, `Fp_Late`: Multiplicative phenological composition scaling factors relative to 2001-2024 baseline (`dimensionless`).
 
-## Spatial NetCDF (`projected_spatial_period_maps.nc`) & COGs (`cogs_seasonal.zip`)
+## Continuous 2001-2100 Gridded NetCDFs & Cloud-Optimized GeoTIFFs (`cogs_2001_2100.zip`)
 
-- **CRS:** `EPSG:4326` (WGS 84), `0.25 deg` resolution (`53 x 56` cells covering `138.5..152.5E, -37.75..-24.5S`).
-- **NetCDF Variables (`projected_spatial_period_maps.nc`):** `ens_mean_iwu_gl` (GL/cell), `ens_mean_iwr_mm` (mm), `ens_delta_iwu_gl` (GL change vs. Early 2025-2050), `ens_delta_iwu_pct` (% change), `gcm_sign_agreement` (integer `0..8` count of GCMs agreeing with ensemble-mean sign), `irrigated_area_24yr_km2` (km2/cell).
-- **COG Bands (`cogs_seasonal.zip`, 7 bands per SSP GeoTIFF):** Band 1 `Early_2025_2050_IWU_GL`, Band 2 `Middle_2051_2075_IWU_GL`, Band 3 `Late_2076_2100_IWU_GL`, Band 4 `Middle_minus_Early_IWU_GL`, Band 5 `Late_minus_Early_IWU_GL`, Band 6 `Middle_GCM_Sign_Agreement_of_8`, Band 7 `Late_GCM_Sign_Agreement_of_8`.
-- **NoData (COGs):** `-9999.0` (float32, deflate-compressed tiled Cloud-Optimized GeoTIFFs).
+- **CRS:** `EPSG:4326` (WGS 84); historical OTTER grids at `0.05 deg` (`266 x 281`, `138.50..152.50E, -37.75..-24.50S`); projected CMIP6 OTTER grids at `0.25 deg` (`53 x 56`, `138.625..152.375E, -37.625..-24.625S`).
+- **`historical_otter_0p05deg_2001_2024.nc` (`24 seasons x 266 x 281`):** Continuous historical 5 km OTTER water balance variables: `otter_iwr_mm`, `otter_iwu_gl`, `otter_peff_mm`, `otter_ro_mm`, `otter_dperc_mm`, `otter_obs_eta_iwr_mm`.
+- **`projected_seasonal_cubes_0p25deg_2025_2100.nc` (`76 seasons x 4 SSPs x 8 GCMs x 53 x 56`):** Complete individual-GCM annual 0.25 deg OTTER projections: `iwu_gl`, `iwr_mm`, `et0_harm_mm`, `rain_harm_mm`, `eta_harm_mm`, `peff_harm_mm`.
+- **`projected_spatial_period_maps.nc` (`4 SSPs x 3 periods x 53 x 56`):** Ensemble-mean period summary maps: `ens_mean_iwu_gl` (GL/cell), `ens_mean_iwr_mm` (mm), `ens_delta_iwu_gl` (GL change vs. Early 2025-2050), `ens_delta_iwu_pct` (% change), `gcm_sign_agreement` (integer `0..8` count of GCMs agreeing with ensemble-mean sign), `irrigated_area_24yr_km2` (km2/cell).
+- **`cogs_2001_2100.zip` (125 deflate-compressed tiled Cloud-Optimized GeoTIFFs + `gee_asset_manifest.json`):** Exact 1:1 raster mirror of the public Earth Engine assets:
+  - `historical_seasonal_0p05deg/` (24 annual 5 km COGs, WY2001-WY2024, 11 bands: `iwu_gl`, `iwr_mm`, `ref_iwu_gl`, `ref_iwr_mm`, `bias_iwu_gl`, `eta_mm`, `et0_mm`, `rain_mm`, `peff_mm`, `etof`, `irrigated_area_km2`).
+  - `historical_monthly_clim_0p05deg/` (8 Sep-Apr 5 km monthly climatology COGs, 8 bands).
+  - `projected_seasonal_0p25deg/` (76 annual 0.25 deg ensemble COGs, WY2025-WY2100, 20 bands covering all 4 SSPs and inter-GCM SD).
+  - `projected_period_summary_0p25deg/` (12 period x SSP 0.25 deg COGs, 16 bands including inter-GCM SD, `sign_agree`, phenology `Fp`, and `+/-10%` area sensitivity).
+  - `static/` (5 static COGs: `mdb_static_historical_context_0p05deg.tif`, `mdb_anova_uncertainty_0p25deg.tif`, `mdb_koppen_geiger_1km.tif`, `modal_phenology_mdb_500m.tif`, `modal_phenology_griffith_30m.tif`).
+  - Exact per-band names, timestamps, and NoData values (`NaN` / `-9999.0` for float32 rasters; `0` for uint8 categorical rasters) are recorded in `gee_asset_manifest.json`.
 
 ## Public Google Earth Engine Assets (`projects/mdb-iwu/assets`)
 
@@ -155,7 +183,7 @@ All 129 assets (125 images + 4 tables across 13 top-level paths) are publicly re
     lines = [
         "# Zenodo v1.0.0 Release Manifest (`10.5281/zenodo.25514394`)",
         "",
-        f"- **Data & figure bundle (`zenodo_release/`):** {total_files} top-level files ({_fmt_size(total_bytes)}, uploaded alongside the GitHub `v1.0.0` source-code archive for 15 total Zenodo files; well below Zenodo's 100-file / 50 GB limits).",
+        f"- **Data & figure bundle (`zenodo_release/`):** {total_files} top-level files ({_fmt_size(total_bytes)}, uploaded alongside the GitHub `v1.0.0` source-code archive for {total_files + 1} total Zenodo files; well below Zenodo's 100-file / 50 GB limits).",
         "- **Zero duplication:** Markdown documentation (`README.md`, `DATA_README.md`, `METHODS.md`, `MANIFEST.md`), `CITATION.cff`, `LICENSE`, `NOTICE`, and reproducible source code are supplied once via the GitHub `v1.0.0` release archive rather than duplicated loose in `zenodo_release/`.",
         "- **Third-party exclusion audit:** Verified zero raw NASA NetCDFs, raw CSIRO/SILO/CMRSET rasters, HydroSHEDS/HydroRIVERS basemaps, or `paper/` drafts bundled.",
         "",
@@ -180,7 +208,7 @@ All 129 assets (125 images + 4 tables across 13 top-level paths) are publicly re
     # Safety assertions
     all_z_files = sorted(ZDIR.iterdir())
     assert len(all_z_files) < 100, f"Too many files for Zenodo: {len(all_z_files)}"
-    for zp in (ZDIR / "cogs_seasonal.zip", ZDIR / "figures.zip", ZDIR / "evidence_tables.zip"):
+    for zp in (ZDIR / "cogs_2001_2100.zip", ZDIR / "figures.zip", ZDIR / "evidence_tables.zip"):
         with zipfile.ZipFile(zp) as zf:
             names = zf.namelist()
             assert not any("hydrosheds" in n.lower() or "hydrorivers" in n.lower() or n.startswith("paper/") for n in names)
