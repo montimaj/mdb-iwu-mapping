@@ -39,6 +39,7 @@ No raw third-party datasets are redistributed in this archive. Users can reprodu
 | **NASA NEX-GDDP-CMIP6** | GEE `NASA/GDDP-CMIP6` (`historical`, `ssp245`, `ssp585`; Gorelick et al., 2017) & AWS Open Data `s3://nex-gddp-cmip6` (`ssp126`, `ssp370` v2.0; Thrasher et al., 2021, 2022; `10.7917/OFSG3345`) | CC BY-SA 4.0 / CMIP6 | No (fetched via `src/gee/fetch_cmip6_gee.py` & `fetch_cmip6_s3_worker.py`) |
 | **FAO HWSD v2 Soil AWC** | FAO & IIASA (2023; `10.4060/cc3823en`) via GEE Community Catalog `projects/sat-io/open-datasets/FAO/HWSD_V2_SMU` (Roy et al., 2026, `10.1029/2026EF009796`) | Open data / CC BY-NC-SA 3.0 IGO | No (fetched via `src/fetch_inputs.py`) |
 | **1 km Koppen-Geiger Maps** | Beck et al. (2023; `10.1038/s41597-023-02549-6`) | CC BY 4.0 | No (fetched via `src/fetch_inputs.py`) |
+| **GLOBGM_CMIP6 v1.1 Water Table Depth (~1 km)** | van Jaarsveld et al. (2026; `10.5194/esd-17-1201-2026`; Utrecht Univ. Yoda `10.24416/UU01-SLRFI7`) | CC BY 4.0 | No raw global NetCDFs (derived MDB 1 km COG & summary CSV only; CC BY 4.0) |
 | **OTTER v1.0.1** | Doherty et al. (2026; `10.2139/ssrn.6986440`; `https://github.com/watrs-csumb/otter`) | Apache-2.0 | Kernel integrated with attribution in `src/otter_wb.py` |
 | **MERIT DEM v1.0.3 (90 m)** | Yamazaki et al. (2017; `10.1002/2017GL072874`) via GEE `MERIT/DEM/v1_0_3` | CC BY-NC 4.0 / ODbL | **Excluded** (elevation sampled via GEE for ASCE-PM atmospheric pressure) |
 | **refet v0.5.0 / openet-refet-gee v0.7.1** | Morton (2025, 2026; OpenET / WSWUP) implementing ASCE-EWRI (2005, 2025; `10.1061/9780784408056`, `10.1061/JIDEDH.IRENG-10491`) | Apache-2.0 | Pinned dependencies |
@@ -51,7 +52,7 @@ No raw third-party datasets are redistributed in this archive. Users can reprodu
 
 ## 3. Public Google Earth Engine Assets and Interactive Explorer App
 
-The complete multi-resolution OTTER dataset (2001-2100) is mirrored as **129 public Google Earth Engine assets** (125 images and 4 vector/summary tables across 13 top-level entries, all configured with `all_users_can_read: true`) under Cloud Project `mdb-iwu`:
+The complete multi-resolution OTTER dataset (2001-2100) is mirrored as **130 public Google Earth Engine assets** (126 images and 4 vector/summary tables across 14 top-level entries, all configured with `all_users_can_read: true`) under Cloud Project `mdb-iwu`:
 
 - **Asset root:** `projects/mdb-iwu/assets`
 - **ImageCollections:**
@@ -59,9 +60,9 @@ The complete multi-resolution OTTER dataset (2001-2100) is mirrored as **129 pub
   - `historical_monthly_clim_0p05deg` (8 Sep-Apr climatology images, 0.05 deg, 8 bands)
   - `projected_period_summary_0p25deg` (12 period x SSP images, 0.25 deg, 16 bands including `iwu_gl`, `iwu_sd_gl`, `delta_iwu_gl`, `delta_iwu_pct`, `sign_agree`, phenology `Fp`, and `+/-10%` area bounds)
   - `projected_seasonal_0p25deg` (76 seasonal ensemble images, 2025-2100, 0.25 deg, 20 bands across all 4 SSPs)
-- **Static rasters:** `static_historical_context_0p05deg` (0.05 deg), `anova_uncertainty_0p25deg` (0.25 deg), `koppen_geiger_1km` (1 km), `modal_phenology_mdb_500m` (~500 m), `modal_phenology_griffith_30m` (30 m)
+- **Static rasters:** `static_historical_context_0p05deg` (0.05 deg), `anova_uncertainty_0p25deg` (0.25 deg), `koppen_geiger_1km` (1 km), `modal_phenology_mdb_500m` (~500 m), `modal_phenology_griffith_30m` (30 m), `globgm_shallow_wtd_1km` (~1 km, 9 bands: historical & CMIP6 SSP1-2.6/3-7.0/5-8.5 water table depth, WTD change, irrigated subsidy class, and crop rooting depth)
 - **Vector and summary FeatureCollections:** `mdb_boundary`, `griffith_leeton_bbox`, `basin_summary_seasonal` (404 rows), `basin_summary_periods_anova` (15 rows)
-- **Interactive Explorer App:** Live at [https://mdb-iwu.projects.earthengine.app/view/explorer](https://mdb-iwu.projects.earthengine.app/view/explorer) (no Earth Engine account required; source `src/gee/mdb_iwu_explorer.js` included in `mdb-iwu-mapping-1.0.0.zip` and documented in `src/gee/README.md`), providing five exploration modes, Linked Split-Map Swipe comparisons, Basin/KG dashboards, and click-anywhere pixel charts.
+- **Interactive Explorer App:** Live at [https://mdb-iwu.projects.earthengine.app/view/explorer](https://mdb-iwu.projects.earthengine.app/view/explorer) (no Earth Engine account required; source `src/gee/mdb_iwu_explorer.js` included in `mdb-iwu-mapping-1.0.0.zip` and documented in `src/gee/README.md`), providing six exploration modes, Linked Split-Map Swipe comparisons, Basin/KG dashboards, and click-anywhere pixel diagnostics & charts.
 
 ---
 

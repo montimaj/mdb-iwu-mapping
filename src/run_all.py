@@ -56,6 +56,8 @@ def main() -> None:
         _run_module("figures.make_main_charts")
         _run_module("figures.make_fig9_spatial_iwu")
         _run_module("figures.make_si_figures")
+        if (cfg.PROCESSED_DIR / "mdb_globgm_wtd_1km.nc").exists() or list((cfg.RAW_DIR / "globgm_wtd").glob("*.nc")):
+            _run_module("figures.make_fig_s9_globgm_wtd")
         _run_module("figures.make_graphical_abstract")
         if (cfg.FIGURES_DIR / "generate_captions.py").exists():
             _run_module("figures.generate_captions")

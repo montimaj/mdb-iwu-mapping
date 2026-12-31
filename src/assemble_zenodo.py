@@ -81,7 +81,7 @@ def assemble_zenodo() -> None:
         manifest_rows.append((dst_name, 1, dst.stat().st_size, lic, desc))
 
     # 3. Zipped collections (stay well under Zenodo's 100-file cap!)
-    # (a) Full continuous 2001-2100 Cloud-Optimized GeoTIFF archive (125 COGs + band manifest, 1:1 mirror of public GEE assets)
+    # (a) Full continuous 2001-2100 Cloud-Optimized GeoTIFF archive (126 COGs + band manifest, 1:1 mirror of public GEE assets)
     cog_subdirs = (
         "historical_seasonal_0p05deg",
         "historical_monthly_clim_0p05deg",
@@ -113,7 +113,7 @@ def assemble_zenodo() -> None:
         n_cog,
         (ZDIR / "cogs_2001_2100.zip").stat().st_size,
         "CC-BY-4.0",
-        "All 125 continuous 2001-2100 Cloud-Optimized GeoTIFFs (24 historical 5 km annual, 8 monthly clim., 76 projected 0.25 deg annual, 12 period summaries, 5 static rasters) plus band manifest",
+        "All 126 continuous 2001-2100 Cloud-Optimized GeoTIFFs (24 historical 5 km annual, 8 monthly clim., 76 projected 0.25 deg annual, 12 period summaries, 6 static rasters incl. 1 km GLOBGM WTD) plus band manifest",
     ))
 
     # (b) Publication figures (all 21 PDFs + 21 PNGs + optional CAPTIONS.md; excludes 500x200 preview & HydroSHEDS basemaps)
@@ -125,7 +125,7 @@ def assemble_zenodo() -> None:
     if (cfg.FIGURES_DIR / "CAPTIONS.md").exists():
         fig_pairs.append((cfg.FIGURES_DIR / "CAPTIONS.md", "CAPTIONS.md"))
     n_fig = _zip_files(ZDIR / "figures.zip", fig_pairs)
-    manifest_rows.append(("figures.zip", n_fig, (ZDIR / "figures.zip").stat().st_size, "CC-BY-4.0", "All 21 publication figures (Arial Type 42 vector PDFs + 600 DPI PNGs; 300 DPI GA) and CAPTIONS.md"))
+    manifest_rows.append(("figures.zip", n_fig, (ZDIR / "figures.zip").stat().st_size, "CC-BY-4.0", "All 22 publication figures (Arial Type 42 vector PDFs + 600 DPI PNGs; 300 DPI GA) and CAPTIONS.md"))
 
     # (c) Evidence & diagnostic tables (all remaining CSV/JSON/MD outputs in results/ & derived processed summaries)
     loose_res_names = {dst_name for _, dst_name, _, _ in loose_data}
@@ -145,7 +145,7 @@ def assemble_zenodo() -> None:
         if (cfg.PROCESSED_DIR / name).exists()
     ]
     n_ev = _zip_files(ZDIR / "evidence_tables.zip", ev_pairs)
-    manifest_rows.append(("evidence_tables.zip", n_ev, (ZDIR / "evidence_tables.zip").stat().st_size, "CC-BY-4.0", "Validation tables, Jensen decomposition, SILO QDM diagnostics & params, KG transitions, and TABLES_SUMMARY.md"))
+    manifest_rows.append(("evidence_tables.zip", n_ev, (ZDIR / "evidence_tables.zip").stat().st_size, "CC-BY-4.0", "Validation tables, Jensen decomposition, SILO QDM diagnostics & params, KG transitions, GLOBGM shallow-WTD summary, and TABLES_SUMMARY.md"))
 
     # 4. Write DATA_DICTIONARY.md inside zenodo_release/ (unique data/COG/GEE schema)
     dd_md = """# Data Dictionary (`mdb-iwu-mapping` v1.0.0)
@@ -172,20 +172,20 @@ def assemble_zenodo() -> None:
 - **`historical_otter_0p05deg_2001_2024.nc` (`season=24 x lat=266 x lon=281`):** Continuous historical 5 km OTTER water balance `float32` variables: `otter_iwr_mm`, `otter_iwu_gl`, `otter_peff_mm`, `otter_ro_mm`, `otter_dperc_mm`, `otter_obs_eta_iwr_mm`. **Masking note:** Non-irrigated and out-of-basin cells are stored as `0.0` (zero `NaN` cells); mask active irrigated cells before computing spatial averages (e.g., `otter_peff_mm > 0` or `irrigated_area_km2 > 0` from the matching 0.05 deg COGs).
 - **`projected_seasonal_cubes_0p25deg_2025_2100.nc` (`season=76 x ssp=4 x gcm=8 x lat=53 x lon=56`):** Complete individual-GCM annual 0.25 deg OTTER projection `float32` variables: `iwu_gl`, `iwr_mm`, `et0_harm_mm`, `rain_harm_mm`, `eta_harm_mm`, `peff_harm_mm`. **Masking note:** Non-irrigated cells are masked as `NaN` (`609` active irrigated cells per slice).
 - **`projected_spatial_period_maps.nc` (`period=3 x ssp=4 x lat=53 x lon=56`, plus 2D `lat=53 x lon=56`):** Ensemble-mean period summary maps: `float32` 4D variables `ens_mean_iwu_gl` (GL/cell), `ens_mean_iwr_mm` (mm), `ens_delta_iwu_gl` (GL change vs. Early 2025-2050), and `ens_delta_iwu_pct` (% change) are masked as `NaN` outside irrigated land (`0.0` on irrigated cells in Early baseline deltas); `gcm_sign_agreement` (`int16`, 4D `period x ssp x lat x lon`) holds `0` outside irrigated land, `8` on irrigated cells in the Early baseline period, and `0..8` agreeing-GCM counts in Middle and Late horizons; `irrigated_area_24yr_km2` (`float32`, **2D `lat=53 x lon=56`**) holds `0.0` outside irrigated land.
-- **`cogs_2001_2100.zip` (125 deflate-compressed tiled Cloud-Optimized GeoTIFFs + `gee_asset_manifest.json`):** Exact 1:1 raster mirror of the public Earth Engine assets:
+- **`cogs_2001_2100.zip` (126 deflate-compressed tiled Cloud-Optimized GeoTIFFs + `gee_asset_manifest.json`):** Exact 1:1 raster mirror of the public Earth Engine assets:
   - `historical_seasonal_0p05deg/` (24 annual 5 km COGs, WY2001-WY2024, 11 bands: `iwu_gl`, `iwr_mm`, `ref_iwu_gl`, `ref_iwr_mm`, `bias_iwu_gl`, `eta_mm`, `et0_mm`, `rain_mm`, `peff_mm`, `etof`, `irrigated_area_km2`).
   - `historical_monthly_clim_0p05deg/` (8 Sep-Apr 5 km monthly climatology COGs, 8 bands).
   - `projected_seasonal_0p25deg/` (76 annual 0.25 deg ensemble COGs, WY2025-WY2100, 20 bands covering all 4 SSPs and inter-GCM SD).
   - `projected_period_summary_0p25deg/` (12 period x SSP 0.25 deg COGs, 16 bands including inter-GCM SD, `sign_agree`, phenology `Fp`, and `+/-10%` area sensitivity).
-  - `static/` (5 static COGs: `mdb_static_historical_context_0p05deg.tif`, `mdb_anova_uncertainty_0p25deg.tif`, `mdb_koppen_geiger_1km.tif`, `modal_phenology_mdb_500m.tif`, `modal_phenology_griffith_30m.tif`).
+  - `static/` (6 static COGs: `mdb_static_historical_context_0p05deg.tif`, `mdb_anova_uncertainty_0p25deg.tif`, `mdb_koppen_geiger_1km.tif`, `modal_phenology_mdb_500m.tif`, `modal_phenology_griffith_30m.tif`, `mdb_globgm_shallow_wtd_1km.tif`).
   - Exact per-band names, timestamps, and NoData conventions (`NaN` for float32 rasters; `0` for uint8 categorical rasters) are recorded in `gee_asset_manifest.json`.
 
 ## Public Google Earth Engine Assets (`projects/mdb-iwu/assets`)
 
-All 129 assets (125 images + 4 tables across 13 top-level paths) are publicly readable (`all_users_can_read: true`) with native band names preserved via `ee.data.startIngestion` and power the live Explorer App at `https://mdb-iwu.projects.earthengine.app/view/explorer` (source `src/gee/mdb_iwu_explorer.js` in `mdb-iwu-mapping-1.0.0.zip`):
+All 130 assets (126 images + 4 tables across 14 top-level paths) are publicly readable (`all_users_can_read: true`) with native band names preserved via `ee.data.startIngestion` and power the live Explorer App at `https://mdb-iwu.projects.earthengine.app/view/explorer` (source `src/gee/mdb_iwu_explorer.js` in `mdb-iwu-mapping-1.0.0.zip`):
 
 - **ImageCollections:** `historical_seasonal_0p05deg` (24 images, 0.05 deg, 11 bands), `historical_monthly_clim_0p05deg` (8 images, 0.05 deg, 8 bands), `projected_period_summary_0p25deg` (12 images, 0.25 deg, 16 bands), `projected_seasonal_0p25deg` (76 images, 0.25 deg, 20 bands).
-- **Static Images:** `static_historical_context_0p05deg` (0.05 deg), `anova_uncertainty_0p25deg` (0.25 deg), `koppen_geiger_1km` (1 km), `modal_phenology_mdb_500m` (~500 m), `modal_phenology_griffith_30m` (30 m).
+- **Static Images:** `static_historical_context_0p05deg` (0.05 deg), `anova_uncertainty_0p25deg` (0.25 deg), `koppen_geiger_1km` (1 km), `modal_phenology_mdb_500m` (~500 m), `modal_phenology_griffith_30m` (30 m), `globgm_shallow_wtd_1km` (~1 km, 9 bands: historical & SSP1-2.6/3-7.0/5-8.5 WTD, WTD change, irrigated subsidy class, and crop rooting depth `rz`).
 - **FeatureCollections:** `mdb_boundary`, `griffith_leeton_bbox`, `basin_summary_seasonal` (404 rows), `basin_summary_periods_anova` (15 rows).
 """
     assert "\u2014" not in dd_md
@@ -215,7 +215,7 @@ All 129 assets (125 images + 4 tables across 13 top-level paths) are publicly re
         "",
         header_summary,
         f"- **Zero duplication:** Markdown documentation (`README.md`, `DATA_README.md`, `METHODS.md`, `MANIFEST.md`), `CITATION.cff`, `LICENSE`, `NOTICE`, and reproducible source code are supplied once via `{src_zip_name}` rather than duplicated loose in `zenodo_release/`.",
-        "- **Third-party exclusion audit:** Verified zero raw NASA NetCDFs, raw CSIRO/SILO/CMRSET rasters, HydroSHEDS/HydroRIVERS basemaps, or `paper/` drafts bundled.",
+        "- **Third-party exclusion audit:** Verified zero raw NASA NetCDFs, raw CSIRO/SILO/CMRSET/GLOBGM rasters, HydroSHEDS/HydroRIVERS basemaps, or `paper/` drafts bundled.",
         "",
         "| Top-Level File | Inner Files | Size | License | Contents |",
         "| :--- | ---: | ---: | :--- | :--- |",

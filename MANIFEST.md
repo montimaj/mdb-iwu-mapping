@@ -1,8 +1,8 @@
 # Zenodo v1.0.0 Release Manifest (`10.5281/zenodo.25514394`)
 
-- **Complete Zenodo deposit (`zenodo_release/`):** 17 top-level files (157.45 MB total: 16 data/figure files [112.40 MB] + `mdb-iwu-mapping-1.0.0.zip` [45.05 MB]; well below Zenodo's 100-file / 50 GB limits).
+- **Complete Zenodo deposit (`zenodo_release/`):** 17 top-level files (213.59 MB total: 16 data/figure files [168.54 MB] + `mdb-iwu-mapping-1.0.0.zip` [45.05 MB]; well below Zenodo's 100-file / 50 GB limits).
 - **Zero duplication:** Markdown documentation (`README.md`, `DATA_README.md`, `METHODS.md`, `MANIFEST.md`), `CITATION.cff`, `LICENSE`, `NOTICE`, and reproducible source code are supplied once via `mdb-iwu-mapping-1.0.0.zip` rather than duplicated loose in `zenodo_release/`.
-- **Third-party exclusion audit:** Verified zero raw NASA NetCDFs, raw CSIRO/SILO/CMRSET rasters, HydroSHEDS/HydroRIVERS basemaps, or `paper/` drafts bundled.
+- **Third-party exclusion audit:** Verified zero raw NASA NetCDFs, raw CSIRO/SILO/CMRSET/GLOBGM rasters, HydroSHEDS/HydroRIVERS basemaps, or `paper/` drafts bundled.
 
 | Top-Level File | Inner Files | Size | License | Contents |
 | :--- | ---: | ---: | :--- | :--- |
@@ -17,9 +17,9 @@
 | `projected_spatial_period_maps.nc` | 1 | 151.4 KB | CC-BY-4.0 | 0.25-deg spatial ensemble-mean IWU, period deltas, and inter-GCM sign-agreement NetCDF |
 | `historical_otter_0p05deg_2001_2024.nc` | 1 | 3.95 MB | CC-BY-4.0 | Continuous historical (2001-2024, 24 seasons) 0.05-deg OTTER daily water-balance NetCDF cube |
 | `projected_seasonal_cubes_0p25deg_2025_2100.nc` | 1 | 35.33 MB | CC-BY-4.0 | Continuous projected (2025-2100, 76 seasons x 4 SSPs x 8 individual GCMs) 0.25-deg OTTER NetCDF cube |
-| `cogs_2001_2100.zip` | 126 | 25.14 MB | CC-BY-4.0 | All 125 continuous 2001-2100 Cloud-Optimized GeoTIFFs (24 historical 5 km annual, 8 monthly clim., 76 projected 0.25 deg annual, 12 period summaries, 5 static rasters) plus band manifest |
-| `figures.zip` | 43 | 43.35 MB | CC-BY-4.0 | All 21 publication figures (Arial Type 42 vector PDFs + 600 DPI PNGs; 300 DPI GA) and CAPTIONS.md |
-| `evidence_tables.zip` | 24 | 3.03 MB | CC-BY-4.0 | Validation tables, Jensen decomposition, SILO QDM diagnostics & params, KG transitions, and TABLES_SUMMARY.md |
-| `DATA_DICTIONARY.md` | 1 | 6.3 KB | CC-BY-4.0 | Variable definitions, units, CRS, and NoData conventions |
+| `cogs_2001_2100.zip` | 127 | 73.90 MB | CC-BY-4.0 | All 126 continuous 2001-2100 Cloud-Optimized GeoTIFFs (24 historical 5 km annual, 8 monthly clim., 76 projected 0.25 deg annual, 12 period summaries, 6 static rasters incl. 1 km GLOBGM WTD) plus band manifest |
+| `figures.zip` | 45 | 50.74 MB | CC-BY-4.0 | All 22 publication figures (Arial Type 42 vector PDFs + 600 DPI PNGs; 300 DPI GA) and CAPTIONS.md |
+| `evidence_tables.zip` | 25 | 3.03 MB | CC-BY-4.0 | Validation tables, Jensen decomposition, SILO QDM diagnostics & params, KG transitions, GLOBGM shallow-WTD summary, and TABLES_SUMMARY.md |
+| `DATA_DICTIONARY.md` | 1 | 6.5 KB | CC-BY-4.0 | Variable definitions, units, CRS, and NoData conventions |
 | `SHA256SUMS.txt` | 1 | auto | CC-BY-4.0 | SHA-256 cryptographic checksums for all deposit files |
 | `mdb-iwu-mapping-1.0.0.zip` | 125 | 45.05 MB | Apache-2.0 | GitHub `v1.0.0` source archive: Python pipeline, GEE scripts, figure scripts, 18 pytest checks, docs, `LICENSE`, `NOTICE`, and MDBA shapefile |

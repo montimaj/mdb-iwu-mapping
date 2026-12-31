@@ -31,11 +31,14 @@
  *       - Mode 3: Spatial two-way unbiased ANOVA uncertainty decomposition (0.25 deg)
  *       - Mode 4: CSIRO modal crop phenology shifts (500 m MDB and 30 m Griffith-Leeton)
  *       - Mode 5: Koppen-Geiger climate zones and 2071-2099 aridification (1 km)
+ *       - Mode 6: Shallow groundwater water table depth & subsidy zones (1 km GLOBGM_CMIP6, 1960-2100)
  *  5. Linked Split-Map Swipe Comparison: One-click wipe comparison for SSP1-2.6
  *     vs. SSP5-8.5, Early vs. Late 30 m Griffith-Leeton crop phenology, Present
- *     vs. 2071-2099 Koppen-Geiger climate zones, and Modeled vs. CSIRO IWU.
+ *     vs. 2071-2099 Koppen-Geiger climate zones, Modeled vs. CSIRO IWU, and
+ *     1 km Historical WTD vs. SSP5-8.5 WTD change.
  *  6. Single-source-of-truth Basin/Zone Dashboard + Per-Pixel Inspector: Click
- *     any irrigated pixel for 2025-2100 multi-SSP trajectories, +/-1 SD inter-GCM
+ *     any pixel for Koppen-Geiger shift, 1 km GLOBGM shallow water table depth
+ *     & subsidy class, 2025-2100 multi-SSP trajectories, +/-1 SD inter-GCM
  *     uncertainty envelope, 2001-2024 historical validation series, and Sep-Apr
  *     monthly ET0F seasonal profile.
  */
@@ -53,6 +56,7 @@ var ANOVA_IMG       = ee.Image(ASSET_ROOT + '/anova_uncertainty_0p25deg');
 var KG_IMG          = ee.Image(ASSET_ROOT + '/koppen_geiger_1km');
 var PHENO_MDB_IMG   = ee.Image(ASSET_ROOT + '/modal_phenology_mdb_500m');
 var PHENO_GL_IMG    = ee.Image(ASSET_ROOT + '/modal_phenology_griffith_30m');
+var WTD_IMG         = ee.Image(ASSET_ROOT + '/globgm_shallow_wtd_1km');
 
 var MDB_FC          = ee.FeatureCollection(ASSET_ROOT + '/mdb_boundary');
 var GL_BBOX_FC      = ee.FeatureCollection(ASSET_ROOT + '/griffith_leeton_bbox');
@@ -113,6 +117,23 @@ var KG_CODE_NAMES = {
   27: 'Dfc (Subarctic alpine)'
 };
 var PAL_KG_SHIFT = ['#cbd5e1', '#d73027', '#2b8cbe'];
+
+// GLOBGM_CMIP6 1 km shallow water table depth (WTD) palettes (matching Fig. S9)
+var PAL_WTD_DEPTH   = ['#08519c', '#2b8cbe', '#4eb3d3', '#7bccc4', '#ccebc5', '#fee391', '#fec44f', '#fe9929', '#d95f0e', '#993404'];
+var PAL_WTD_DELTA   = ['#2166ac', '#67a9cf', '#d1e5f0', '#f7f7f7', '#fddbc7', '#ef8a62', '#b2182b'];
+var PAL_WTD_SUBSIDY = ['#08519c', '#2ca25f', '#fe9929', '#cbd5e1'];
+var WTD_SUBSIDY_ITEMS = [
+  {color: '#08519c', label: '1: Direct root access (WTD <= crop rz)'},
+  {color: '#2ca25f', label: '2: High capillary rise (rz < WTD <= rz + 2 m)'},
+  {color: '#fe9929', label: '3: Moderate capillary zone (rz + 2 m < WTD <= 5 m)'},
+  {color: '#cbd5e1', label: '4: Deep / uncoupled (WTD > 5 m)'}
+];
+var WTD_SUBSIDY_NAMES = {
+  1: 'Direct root access (WTD <= rz)',
+  2: 'High capillary rise (rz < WTD <= rz + 2 m)',
+  3: 'Moderate capillary zone (rz + 2 m < WTD <= 5 m)',
+  4: 'Deep / uncoupled (WTD > 5 m)'
+};
 
 // ------------------------------------------------------------------ color helpers
 function niceUp(v) {
@@ -327,11 +348,50 @@ var KG_LAYERS = {
   'Aridification Shift by 2071-2099 (SSP5-8.5)':    {band: 'shift_2071_2099_ssp585', isShift: true}
 };
 
+var WTD_LAYERS = {
+  'Irrigated Shallow Groundwater Subsidy Zones (vs. crop rz)': {
+    band: 'subsidy_zone_irr', categorical: true
+  },
+  'Historical Water Table Depth (1960-2014, m)': {
+    band: 'wtd_hist_m', unit: 'm below surface', min: 0, max: 25,
+    palette: PAL_WTD_DEPTH, diverging: false
+  },
+  'Projected WTD Change: SSP1-2.6 (2015-2100 vs. Hist, m)': {
+    band: 'delta_wtd_ssp126_m', unit: 'm (+ = deepening)', min: -2.0, max: 2.0,
+    palette: PAL_WTD_DELTA, diverging: true
+  },
+  'Projected WTD Change: SSP3-7.0 (2015-2100 vs. Hist, m)': {
+    band: 'delta_wtd_ssp370_m', unit: 'm (+ = deepening)', min: -2.0, max: 2.0,
+    palette: PAL_WTD_DELTA, diverging: true
+  },
+  'Projected WTD Change: SSP5-8.5 (2015-2100 vs. Hist, m)': {
+    band: 'delta_wtd_ssp585_m', unit: 'm (+ = deepening)', min: -2.0, max: 2.0,
+    palette: PAL_WTD_DELTA, diverging: true
+  },
+  'Projected Mean WTD: SSP1-2.6 (2015-2100, m)': {
+    band: 'wtd_ssp126_m', unit: 'm below surface', min: 0, max: 25,
+    palette: PAL_WTD_DEPTH, diverging: false
+  },
+  'Projected Mean WTD: SSP3-7.0 (2015-2100, m)': {
+    band: 'wtd_ssp370_m', unit: 'm below surface', min: 0, max: 25,
+    palette: PAL_WTD_DEPTH, diverging: false
+  },
+  'Projected Mean WTD: SSP5-8.5 (2015-2100, m)': {
+    band: 'wtd_ssp585_m', unit: 'm below surface', min: 0, max: 25,
+    palette: PAL_WTD_DEPTH, diverging: false
+  },
+  'Irrigated Crop Rooting Depth (CSIRO rz, m)': {
+    band: 'crop_rz_m', unit: 'm', min: 0.75, max: 1.70,
+    palette: PAL_RAIN, diverging: false
+  }
+};
+
 var SWIPE_PRESETS = {
   'Projected Change (2076-2100): SSP1-2.6 vs. SSP5-8.5': 'ssp_change',
   'Griffith-Leeton 30 m Phenology: Early (2001-2008) vs. Late (2017-2024)': 'gl_pheno',
   'Koppen-Geiger 1 km: Present (1991-2020) vs. Late SSP5-8.5 (2071-2099)': 'kg_shift',
-  'Historical 5 km IWU (2001-2024): Modeled OTTER vs. CSIRO Reference': 'hist_val'
+  'Historical 5 km IWU (2001-2024): Modeled OTTER vs. CSIRO Reference': 'hist_val',
+  'Shallow Groundwater 1 km (GLOBGM): Historical WTD vs. SSP5-8.5 Change': 'wtd_change'
 };
 
 // ------------------------------------------------------------------ state
@@ -355,6 +415,8 @@ var state = {
   phenoLayer: 'MDB-wide 500 m: Full Record (2001-2024)',
   // Mode 5: Koppen-Geiger
   kgLayer: 'Late-Century 2071-2099 (SSP5-8.5)',
+  // Mode 6: Shallow Groundwater WTD
+  wtdLayer: 'Irrigated Shallow Groundwater Subsidy Zones (vs. crop rz)',
   // Display & Compare
   opacity: 0.88,
   showBoundary: true,
@@ -512,7 +574,8 @@ var MODES = [
   'Historical Observations and Validation (2001-2024, 5 km)',
   'Uncertainty Decomposition ANOVA (2025-2100, 0.25 deg)',
   'Crop Phenology Shifts (500 m MDB and 30 m Griffith-Leeton)',
-  'Koppen-Geiger Climate Aridification (1 km, 1991-2099)'
+  'Koppen-Geiger Climate Aridification (1 km, 1991-2099)',
+  'Shallow Groundwater WTD (1 km GLOBGM, 1960-2100)'
 ];
 
 sidebar.add(heading('1. Exploration Dataset Mode', '13px'));
@@ -650,6 +713,18 @@ kgPanel.add(sublabel('1 km Koppen-Geiger Climate Classification (Beck et al., 20
 kgPanel.add(kgLayerSel);
 kgPanel.add(note('By 2071-2099, 32.3% (SSP1-2.6) to 59.9% (SSP5-8.5) of MDB irrigated lands transition to a warmer or drier Koppen-Geiger climate class.'));
 sidebar.add(kgPanel);
+
+// ------------------------------------------------------------------ Mode 6 controls
+var wtdPanel = ui.Panel({style: {shown: false, margin: '4px 0'}});
+var wtdLayerSel = ui.Select({
+  items: Object.keys(WTD_LAYERS),
+  value: state.wtdLayer,
+  style: {width: '355px'}
+});
+wtdPanel.add(sublabel('1 km Uppermost Water Table Depth (GLOBGM_CMIP6 v1.1)'));
+wtdPanel.add(wtdLayerSel);
+wtdPanel.add(note('Diagnostic Fig. S9 context (van Jaarsveld et al., 2026): 59.3% of MDB irrigated land has historical WTD <= rz + 2 m (median 2.95 m), while 63.5-70.2% experiences projected water-table deepening (SSP1-2.6 to SSP5-8.5). Positive delta = deepening.'));
+sidebar.add(wtdPanel);
 
 // ------------------------------------------------------------------ Display & Scale Controls
 sidebar.add(divider());
@@ -831,7 +906,7 @@ regionDashSel.onChange(function () {
 // ------------------------------------------------------------------ Per-Pixel Inspector
 sidebar.add(divider());
 sidebar.add(heading('4. Per-Pixel Time Series Inspector', '13px'));
-sidebar.add(note('Click any irrigated cell on the map to inspect its Koppen-Geiger shift, 2025-2100 multi-SSP trajectories, inter-GCM spread, 2001-2024 validation record, and monthly ET0F cycle.'));
+sidebar.add(note('Click any cell on the map to inspect its Koppen-Geiger shift, 1 km GLOBGM shallow water table depth & subsidy class, 2025-2100 multi-SSP trajectories, inter-GCM spread, 2001-2024 validation record, and monthly ET0F cycle.'));
 var inspectorPanel = ui.Panel();
 sidebar.add(inspectorPanel);
 
@@ -859,7 +934,7 @@ sidebar.add(ui.Label(
 sidebar.add(heading('Data, Code, and Attribution', '12px'));
 sidebar.add(ui.Label('Zenodo Data Archive (v1.0.0, CC BY 4.0)', {fontSize: '11px', margin: '1px 0'}, 'https://doi.org/10.5281/zenodo.25514394'));
 sidebar.add(ui.Label('GitHub Repository (Apache-2.0 License)', {fontSize: '11px', margin: '1px 0'}, 'https://github.com/montimaj/mdb-iwu-mapping'));
-sidebar.add(note('Upstream sources: TERN/CSIRO CMRSET v2.2, CSIRO SLGA (Grundy et al., 2015), MERIT DEM v1.0.3 (Yamazaki et al., 2017), and NASA NEX-GDDP-CMIP6 via Google Earth Engine (Gorelick et al., 2017) and AWS Open Data S3; FAO HWSD v2 via GEE Community Catalog (FAO & IIASA, 2023; Roy et al., 2026); SILO (Queensland Gov.); CSIRO Collection 73785; Beck et al. (2023) Koppen-Geiger; MDBA boundary.'));
+sidebar.add(note('Upstream sources: TERN/CSIRO CMRSET v2.2, CSIRO SLGA (Grundy et al., 2015), MERIT DEM v1.0.3 (Yamazaki et al., 2017), and NASA NEX-GDDP-CMIP6 via Google Earth Engine (Gorelick et al., 2017) and AWS Open Data S3; FAO HWSD v2 via GEE Community Catalog (FAO & IIASA, 2023; Roy et al., 2026); SILO (Queensland Gov.); CSIRO Collection 73785; Beck et al. (2023) Koppen-Geiger; GLOBGM_CMIP6 v1.1 WTD (van Jaarsveld et al., 2026); MDBA boundary.'));
 
 // ------------------------------------------------------------------ Dynamic Map Legend
 var legendPanel = ui.Panel({
@@ -1071,7 +1146,7 @@ function buildActiveLayer() {
     catNote = 'CSIRO Collection 73785 modal irrigated crop classes.';
     scaleM = 500;
 
-  } else {
+  } else if (state.mode === MODES[4]) {
     // Mode 5: Koppen-Geiger 1 km Climate Aridification
     var kCfg = KG_LAYERS[state.kgLayer];
     title = state.kgLayer;
@@ -1091,6 +1166,27 @@ function buildActiveLayer() {
       vis = {min: 1, max: 10, palette: PAL_KG_REMAP};
       catItems = KG_LEGEND_ITEMS;
       catNote = 'Beck et al. (2023) 1 km classification (CC BY 4.0).';
+    }
+
+  } else {
+    // Mode 6: Shallow Groundwater WTD (1 km GLOBGM_CMIP6)
+    var wCfg = WTD_LAYERS[state.wtdLayer];
+    title = state.wtdLayer;
+    scaleM = 1000;
+    img = WTD_IMG.select(wCfg.band);
+    if (wCfg.categorical) {
+      isCat = true;
+      vis = {min: 1, max: 4, palette: PAL_WTD_SUBSIDY};
+      catItems = WTD_SUBSIDY_ITEMS;
+      catNote = 'Historical 1960-2014 GLOBGM WTD vs. CSIRO crop rooting depth rz (0.75-1.70 m).';
+    } else {
+      var wLo = state.customScale ? state.customScale.min : wCfg.min;
+      var wHi = state.customScale ? state.customScale.max : wCfg.max;
+      vis = {
+        min: wLo, max: wHi,
+        palette: wCfg.diverging ? divergingFor(wCfg.palette, wLo, wHi) : wCfg.palette
+      };
+      unit = wCfg.unit;
     }
   }
 
@@ -1157,12 +1253,20 @@ function renderSwipe() {
     swipeLeftBadge.setValue('LEFT: Koppen-Geiger Present (1991-2020)');
     swipeRightBadge.setValue('RIGHT: Koppen-Geiger Late SSP5-8.5 (2071-2099)');
     leftCompareMap.setCenter(145.6, -31.8, 6);
-  } else {
+  } else if (key === 'hist_val') {
     var visH = {min: 0, max: 3.5, palette: PAL_MAG_YLGNB};
     leftCompareMap.addLayer(STATIC_HIST_IMG.select('hist_mean_iwu_gl'), visH, 'Modeled OTTER', true, 0.88);
     rightCompareMap.addLayer(STATIC_HIST_IMG.select('hist_mean_ref_iwu_gl'), visH, 'CSIRO Reference', true, 0.88);
     swipeLeftBadge.setValue('LEFT: 2001-2024 Modeled OTTER IWU (GL/cell)');
     swipeRightBadge.setValue('RIGHT: 2001-2024 CSIRO Reference IWU (GL/cell)');
+    leftCompareMap.setCenter(145.6, -31.8, 6);
+  } else {
+    var visW = {min: 0, max: 25, palette: PAL_WTD_DEPTH};
+    var visWd = {min: -2.0, max: 2.0, palette: divergingFor(PAL_WTD_DELTA, -2.0, 2.0)};
+    leftCompareMap.addLayer(WTD_IMG.select('wtd_hist_m'), visW, 'Historical WTD (1960-2014)', true, 0.88);
+    rightCompareMap.addLayer(WTD_IMG.select('delta_wtd_ssp585_m'), visWd, 'SSP5-8.5 WTD Change (m)', true, 0.88);
+    swipeLeftBadge.setValue('LEFT: 1 km Historical WTD (1960-2014, 0-25 m)');
+    swipeRightBadge.setValue('RIGHT: SSP5-8.5 WTD Change (+ = deepening, -2 to +2 m)');
     leftCompareMap.setCenter(145.6, -31.8, 6);
   }
   leftCompareMap.addLayer(mdbOutline, {palette: ['#111827']}, 'MDB boundary', true);
@@ -1176,6 +1280,7 @@ function syncModePanels() {
   anovaPanel.style().set('shown', state.mode === MODES[2]);
   phenoPanel.style().set('shown', state.mode === MODES[3]);
   kgPanel.style().set('shown', state.mode === MODES[4]);
+  wtdPanel.style().set('shown', state.mode === MODES[5]);
 }
 
 modeSelect.onChange(function (v) {
@@ -1285,6 +1390,12 @@ kgLayerSel.onChange(function (v) {
   refreshMap();
 });
 
+wtdLayerSel.onChange(function (v) {
+  state.wtdLayer = v;
+  state.customScale = null;
+  refreshMap();
+});
+
 // ------------------------------------------------------------------ Click Inspector
 mainMap.onClick(function (coords) {
   var pt = ee.Geometry.Point([coords.lon, coords.lat]);
@@ -1312,13 +1423,17 @@ mainMap.onClick(function (coords) {
   var probeKg = KG_IMG.select(['kg_1991_2020', 'kg_2071_2099_ssp585'])
     .reduceRegion({reducer: ee.Reducer.first(), geometry: pt, scale: 1000, maxPixels: 64});
 
-  ee.Dictionary({proj: probeProj, hist: probeHist, kg: probeKg}).evaluate(function (res) {
+  var probeWtd = WTD_IMG.select(['wtd_hist_m', 'delta_wtd_ssp585_m', 'subsidy_zone_irr', 'crop_rz_m'])
+    .reduceRegion({reducer: ee.Reducer.first(), geometry: pt, scale: 1000, maxPixels: 64});
+
+  ee.Dictionary({proj: probeProj, hist: probeHist, kg: probeKg, wtd: probeWtd}).evaluate(function (res) {
     inspectorPanel.clear();
     var hasProj = res && res.proj && res.proj.iwu_gl !== null && res.proj.iwu_gl !== undefined;
     var hasHist = res && res.hist && res.hist.mean_irrigated_area_km2 !== null && res.hist.mean_irrigated_area_km2 !== undefined;
-    if (!hasProj && !hasHist) {
+    var hasWtd = res && res.wtd && res.wtd.wtd_hist_m !== null && res.wtd.wtd_hist_m !== undefined;
+    if (!hasProj && !hasHist && !hasWtd) {
       inspectorPanel.add(ui.Label(
-        'No irrigated area at ' + where + '. Click any shaded irrigated cell inside the MDB.',
+        'No data at ' + where + '. Click inside the Murray-Darling Basin boundary.',
         {fontSize: '11px', color: '#b2182b'}
       ));
       return;
@@ -1337,14 +1452,14 @@ mainMap.onClick(function (coords) {
       'Location: ' + where,
       'Climate Zone: ' + kgNow + ' -> ' + kgFut + ' (2071-2099 SSP5-8.5)'
     ];
-    if (res.hist.mean_irrigated_area_km2 !== null && res.hist.mean_irrigated_area_km2 !== undefined) {
+    if (hasHist) {
       cardLines.push(
         '5 km Cell: IA = ' + fmtNum(res.hist.mean_irrigated_area_km2, 2, false) + ' km2 | ' +
         'Hist IWU = ' + fmtNum(res.hist.hist_mean_iwu_gl, 2, false) + ' GL (CSIRO: ' + fmtNum(res.hist.hist_mean_ref_iwu_gl, 2, false) + ' GL) | ' +
         'ET0F = ' + fmtNum(res.hist.hist_mean_etof, 2, false)
       );
     }
-    if (res.proj.iwu_gl !== null && res.proj.iwu_gl !== undefined) {
+    if (hasProj) {
       var d585 = res.proj.delta_iwu_pct;
       var d126 = res.proj.ssp126_delta_pct;
       var agree = Math.round(res.proj.sign_agree || 0);
@@ -1353,6 +1468,16 @@ mainMap.onClick(function (coords) {
         'SSP5-8.5 ' + fmtNum(d585, 1, true) + '% (' +
         fmtNum(res.proj.delta_iwu_gl, 2, true) + ' GL, ' + agree + '/8 GCMs)'
       );
+    }
+    if (hasWtd) {
+      var wLine = '1 km GLOBGM WTD: Hist = ' + fmtNum(res.wtd.wtd_hist_m, 2, false) + ' m | ' +
+        'SSP5-8.5 Delta = ' + fmtNum(res.wtd.delta_wtd_ssp585_m, 2, true) + ' m';
+      if (res.wtd.subsidy_zone_irr !== null && res.wtd.subsidy_zone_irr !== undefined) {
+        var szId = Math.round(res.wtd.subsidy_zone_irr);
+        wLine += ' | ' + (WTD_SUBSIDY_NAMES[szId] || ('Class ' + szId)) +
+          ' (rz = ' + fmtNum(res.wtd.crop_rz_m, 2, false) + ' m)';
+      }
+      cardLines.push(wLine);
     }
 
     var card = ui.Panel({
@@ -1366,9 +1491,12 @@ mainMap.onClick(function (coords) {
       style: {backgroundColor: PANELBG, padding: '6px 8px', border: '1px solid ' + BORDER, margin: '2px 0 6px 0'}
     });
     inspectorPanel.add(card);
+    if (!hasProj && !hasHist) {
+      inspectorPanel.add(note('Non-irrigated cell: showing 1 km Koppen-Geiger and GLOBGM WTD diagnostics only.'));
+    }
 
     // Chart 1: 2025-2100 Multi-SSP Projected Trajectory at 0.25 deg cell
-    if (res.proj.iwu_gl !== null && res.proj.iwu_gl !== undefined) {
+    if (hasProj) {
       var selSsp = state.projSsp;
       var selMeanBand = selSsp + '_iwu_gl';
       var selSdBand = selSsp + '_iwu_sd_gl';
@@ -1426,7 +1554,7 @@ mainMap.onClick(function (coords) {
     }
 
     // Chart 2 & 3: Historical 5 km validation series + Sep-Apr monthly ET0F cycle
-    if (res.hist.mean_irrigated_area_km2 !== null && res.hist.mean_irrigated_area_km2 !== undefined) {
+    if (hasHist) {
       var fcHist = HIST_SEAS_COL.sort('season').map(function (im) {
         var v = im.select(['iwu_gl', 'ref_iwu_gl', 'irrigated_area_km2'])
           .reduceRegion({reducer: ee.Reducer.first(), geometry: pt, scale: 5566, maxPixels: 64});

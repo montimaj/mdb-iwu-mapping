@@ -42,11 +42,13 @@ def _ensure_bucket(project: str, bucket_name: str) -> storage.Bucket:
 
 
 def _upload_file_to_gcs(bucket: storage.Bucket, local_path: Path, blob_name: str, overwrite: bool = False) -> str:
-    blob = bucket.blob(blob_name)
     local_size = local_path.stat().st_size
-    if (not overwrite) and blob.exists() and blob.size == local_size:
-        return f"gs://{bucket.name}/{blob_name}"
-    blob.upload_from_filename(str(local_path))
+    if not overwrite:
+        existing = bucket.get_blob(blob_name)
+        if existing is not None and existing.size == local_size:
+            return f"gs://{bucket.name}/{blob_name}"
+    blob = bucket.blob(blob_name, chunk_size=4 * 1024 * 1024)
+    blob.upload_from_filename(str(local_path), timeout=600)
     return f"gs://{bucket.name}/{blob_name}"
 
 

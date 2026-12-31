@@ -857,6 +857,99 @@ def build_kg_and_phenology_assets(
         )
 
 
+def build_globgm_wtd_asset(
+    staging_dir: Path,
+    asset_root: str,
+    manifest: Dict[str, list],
+) -> None:
+    """Export 1 km GLOBGM_CMIP6 shallow water table depth & subsidy-zone 9-band COG."""
+    wtd_nc = cfg.PROCESSED_DIR / "mdb_globgm_wtd_1km.nc"
+    if not wtd_nc.exists():
+        print(f"[GEE-EXPORT] Skipping optional {wtd_nc.name} (not found).", flush=True)
+        return
+    print("[GEE-EXPORT] Building 1 km GLOBGM_CMIP6 shallow water table depth COG...", flush=True)
+    with xr.open_dataset(wtd_nc) as ds:
+        lats = ds["lat"].values.astype(np.float64)
+        lons = ds["lon"].values.astype(np.float64)
+        in_mdb = ds["mdb_mask"].values.astype(bool)
+        ia = ds["ia_0p05deg_km2"].values.astype(np.float32)
+        rz = ds["crop_rz_m"].values.astype(np.float32)
+        w_hist = ds["wtd_historical_m"].values.astype(np.float32)
+        w_126 = ds["wtd_ssp126_m"].values.astype(np.float32)
+        w_370 = ds["wtd_ssp370_m"].values.astype(np.float32)
+        w_585 = ds["wtd_ssp585_m"].values.astype(np.float32)
+
+    dlat = abs(float(lats[1] - lats[0]))
+    dlon = abs(float(lons[1] - lons[0]))
+    tf_wtd = rasterio.transform.from_bounds(
+        lons.min() - dlon / 2.0,
+        lats.min() - dlat / 2.0,
+        lons.max() + dlon / 2.0,
+        lats.max() + dlat / 2.0,
+        len(lons),
+        len(lats),
+    )
+
+    def _mask_mdb(arr: np.ndarray) -> np.ndarray:
+        return np.where(in_mdb & np.isfinite(arr), arr, np.nan).astype(np.float32)
+
+    hist_m = _mask_mdb(w_hist)
+    s126_m = _mask_mdb(w_126)
+    s370_m = _mask_mdb(w_370)
+    s585_m = _mask_mdb(w_585)
+    d126_m = _mask_mdb(w_126 - w_hist)
+    d370_m = _mask_mdb(w_370 - w_hist)
+    d585_m = _mask_mdb(w_585 - w_hist)
+
+    irr_ok = in_mdb & (ia > 0) & np.isfinite(w_hist) & np.isfinite(rz)
+    sub_zone = np.full(w_hist.shape, np.nan, dtype=np.float32)
+    sub_zone[irr_ok & (w_hist <= rz)] = 1.0
+    sub_zone[irr_ok & (w_hist > rz) & (w_hist <= rz + 2.0)] = 2.0
+    sub_zone[irr_ok & (w_hist > rz + 2.0) & (w_hist <= 5.0)] = 3.0
+    sub_zone[irr_ok & (w_hist > 5.0)] = 4.0
+    rz_irr = np.where(irr_ok, rz, np.nan).astype(np.float32)
+
+    wtd_bands = [
+        ("wtd_hist_m", "MEAN"),
+        ("wtd_ssp126_m", "MEAN"),
+        ("wtd_ssp370_m", "MEAN"),
+        ("wtd_ssp585_m", "MEAN"),
+        ("delta_wtd_ssp126_m", "MEAN"),
+        ("delta_wtd_ssp370_m", "MEAN"),
+        ("delta_wtd_ssp585_m", "MEAN"),
+        ("subsidy_zone_irr", "MODE"),
+        ("crop_rz_m", "MEAN"),
+    ]
+    wtd_arrs = [hist_m, s126_m, s370_m, s585_m, d126_m, d370_m, d585_m, sub_zone, rz_irr]
+
+    out_wtd = staging_dir / "static" / "mdb_globgm_shallow_wtd_1km.tif"
+    write_cog(
+        wtd_arrs,
+        [b for b, _ in wtd_bands],
+        out_wtd,
+        tf_wtd,
+        dtype="float32",
+        nodata=np.nan,
+        categorical=False,
+    )
+    manifest["images"].append(
+        {
+            "local_path": str(out_wtd),
+            "gcs_blob": f"cogs/static/{out_wtd.name}",
+            "asset_id": f"{asset_root}/globgm_shallow_wtd_1km",
+            "bands": wtd_bands,
+            "start_time": "1960-01-01T00:00:00Z",
+            "end_time": "2100-12-31T00:00:00Z",
+            "categorical": False,
+            "properties": {
+                "description": "Derived 1 km MDB uppermost water table depth (1960-2014 & 2015-2100 CMIP6 SSPs) and irrigated shallow groundwater subsidy classes",
+                "source": "GLOBGM_CMIP6 v1.1 (van Jaarsveld et al., 2026; 10.5194/esd-17-1201-2026; Yoda 10.24416/UU01-SLRFI7; CC BY 4.0)",
+                "subsidy_zone_legend": "1=WTD<=rz, 2=rz<WTD<=rz+2m, 3=rz+2m<WTD<=5m, 4=WTD>5m",
+            },
+        }
+    )
+
+
 def build_vector_and_summary_tables(
     staging_dir: Path,
     asset_root: str,
@@ -1036,6 +1129,7 @@ def export_all_gee_assets() -> Path:
     build_historical_assets(staging_dir, asset_root, manifest)
     build_projected_and_anova_assets(staging_dir, asset_root, manifest)
     build_kg_and_phenology_assets(staging_dir, asset_root, manifest)
+    build_globgm_wtd_asset(staging_dir, asset_root, manifest)
     build_vector_and_summary_tables(staging_dir, asset_root, manifest)
 
     manifest_path = staging_dir / "gee_asset_manifest.json"

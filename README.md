@@ -80,7 +80,7 @@ python3 -m src.assemble_zenodo
 
 **Live Interactive Explorer App:** [https://mdb-iwu.projects.earthengine.app/view/explorer](https://mdb-iwu.projects.earthengine.app/view/explorer) (no Earth Engine account required).
 
-The full 2001-2100 multi-resolution OTTER dataset is published as **129 public Earth Engine assets** (`all_users_can_read: true`) under Cloud Project `mdb-iwu` (`projects/mdb-iwu/assets/`), covering `historical_seasonal_0p05deg` (24 images), `historical_monthly_clim_0p05deg` (8 images), `projected_period_summary_0p25deg` (12 images), `projected_seasonal_0p25deg` (76 images), five static rasters (`static_historical_context_0p05deg`, `anova_uncertainty_0p25deg`, `koppen_geiger_1km`, `modal_phenology_mdb_500m`, `modal_phenology_griffith_30m`), and four FeatureCollections (`mdb_boundary`, `griffith_leeton_bbox`, `basin_summary_seasonal`, `basin_summary_periods_anova`). See [`src/gee/README.md`](src/gee/README.md) for the full band schema and Explorer App source (`src/gee/mdb_iwu_explorer.js`).
+The full 2001-2100 multi-resolution OTTER dataset is published as **130 public Earth Engine assets** (`all_users_can_read: true`) under Cloud Project `mdb-iwu` (`projects/mdb-iwu/assets/`), covering `historical_seasonal_0p05deg` (24 images), `historical_monthly_clim_0p05deg` (8 images), `projected_period_summary_0p25deg` (12 images), `projected_seasonal_0p25deg` (76 images), six static rasters (`static_historical_context_0p05deg`, `anova_uncertainty_0p25deg`, `koppen_geiger_1km`, `modal_phenology_mdb_500m`, `modal_phenology_griffith_30m`, `globgm_shallow_wtd_1km`), and four FeatureCollections (`mdb_boundary`, `griffith_leeton_bbox`, `basin_summary_seasonal`, `basin_summary_periods_anova`). See [`src/gee/README.md`](src/gee/README.md) for the full band schema and Explorer App source (`src/gee/mdb_iwu_explorer.js`).
 
 ## Project Structure
 
@@ -116,7 +116,7 @@ mdb-iwu-mapping/
 │   │   ├── fetch_cmrset_gee.py        # Server-side 30 m annual-masked 12-month CMRSET v2.2 extraction on GEE
 │   │   ├── export_gee_assets.py       # Full-dataset 2001-2100 OTTER COG & FeatureCollection packager
 │   │   ├── upload_gee_assets.py       # GCS uploader + GEE asset ingester & public ACL configurator
-│   │   └── mdb_iwu_explorer.js        # Interactive GEE Explorer App (5 modes, Swipe Compare, charts)
+│   │   └── mdb_iwu_explorer.js        # Interactive GEE Explorer App (6 modes, Swipe Compare, charts)
 │   ├── spatial_harmonise.py           # Exact WGS-84 geodesic aggregation, SLGA OTTER params, & KG shifts
 │   ├── historical_validation.py       # 12-mo ET0F, MK/Friedman tests, OTTER + 6-method validation, MAD check
 │   ├── silo_harmonise.py              # 12-month ensemble-pooled SILO quantile harmonisation for ASCE-PM ET0 and rainfall
@@ -133,6 +133,7 @@ mdb-iwu-mapping/
 │   ├── make_main_charts.py            # Figs. 3, 5, 7, 8, 10, 11, 12
 │   ├── make_fig9_spatial_iwu.py       # Fig. 9: 4x3 spatial IWU & change maps with <6/8 GCM stippling
 │   ├── make_si_figures.py             # Figs. S1-S4, S6-S8 (OTTER, QDM, ANOVA, validation, KG, 8 GCMs, spatial ANOVA)
+│   ├── make_fig_s9_globgm_wtd.py      # Fig. S9: 1 km GLOBGM historical & CMIP6 WTD + shallow groundwater subsidy zones
 │   ├── make_graphical_abstract.py     # Data-driven Elsevier 2.5:1 Graphical Abstract + 500x200 preview
 │   └── output/                        # Arial-only Type 42 PDFs + 600 DPI PNGs
 ├── results/
@@ -162,7 +163,7 @@ See [`DATA_README.md`](DATA_README.md) and [`MANIFEST.md`](MANIFEST.md) for the 
 
 - **Funding:** Jackline W. Muturi was supported by a Faculty for the Future Fellowship from the Schlumberger Foundation. Christopher E. Ndehedehe is supported by the Australian Research Council (`DE230101327`). Sayantan Majumdar acknowledges support from NASA (Grant No. `80NSSC26K0983`) and the U.S. Army Corps of Engineers (Grant No. `W912HZ25C0016`), which supported the development of the [`pyCropWat`](https://doi.org/10.5281/zenodo.18201619) Python package used in this research.
 - **Open-source tools & platforms:** We thank the OpenET Consortium and the OTTER development team for making `OTTER v1.0.1`, `openet-refet-gee`, and `refet` openly available, as well as Google Earth Engine, the [Google Earth Engine Community Catalog](https://gee-community-catalog.org/) (Roy et al., 2026), and AWS Open Data for cloud compute and hosting.
-- **Open-access data providers:** We gratefully acknowledge CSIRO, TERN, Queensland Government SILO, NASA NEX-GDDP-CMIP6, FAO and IIASA, Beck et al. (2023), HydroSHEDS/HydroRIVERS, the Australian Bureau of Statistics (ABS), and the Murray-Darling Basin Authority (MDBA).
+- **Open-access data providers:** We gratefully acknowledge CSIRO, TERN, Queensland Government SILO, NASA NEX-GDDP-CMIP6, FAO and IIASA, Beck et al. (2023), Utrecht University GLOBGM_CMIP6 (van Jaarsveld et al., 2026), HydroSHEDS/HydroRIVERS, the Australian Bureau of Statistics (ABS), and the Murray-Darling Basin Authority (MDBA).
 
 ## Licence
 
