@@ -79,10 +79,10 @@ def build_graphical_abstract(out_dir=cfg.FIGURES_OUT_DIR, stem="Graphical_Abstra
     items.extend([("headline", t_head), ("subtitle", t_sub)])
 
     facts = [
-        (f"+{chg_min:.1f} to +{chg_max:.1f}%", "Late-century IWU rise\n(fixed footprint)", ps.SCI_ORANGE),
+        (f"+{chg_min:.0f} to +{chg_max:.0f}%", "Late-century IWU rise\n(fixed footprint)", ps.SCI_ORANGE),
         (f"{anv_late['unbiased_var_gcm_pct']:.0f}% vs {anv_late['unbiased_var_ssp_pct']:.0f}%", "Unbiased late variance:\nGCM vs. SSP share", ps.SCI_BLUE),
         (f"{arid_585:.0f}%", "Irrigated footprint shifting\nKG zone (SSP5-8.5)", "#d95f02"),
-        (f"{gl_span:.1f}% vs {mdb_span:.1f}%", "Early-to-late crop shift:\nGriffith vs. full MDB", ps.SCI_AQUA),
+        (f"{gl_span:.0f}% vs {mdb_span:.1f}%", "Early-to-late crop shift:\nGriffith vs. full MDB", ps.SCI_AQUA),
     ]
     y_facts = [0.600, 0.445, 0.290, 0.135]
     for idx, ((big, desc, col), yf) in enumerate(zip(facts, y_facts)):
@@ -125,7 +125,10 @@ def build_graphical_abstract(out_dir=cfg.FIGURES_OUT_DIR, stem="Graphical_Abstra
     )
 
     # Panel 2: Harmonised historical + projected IWU trajectories (SSP1-2.6 & SSP5-8.5)
-    ax2.plot(s1["season"], s1["mdb_ref_iwu_gl"], color=ps.SCI_INK, lw=1.2, label="CSIRO hist.")
+    # Highlight major historical droughts where fallowing drove steep IWU troughs
+    ax2.axvspan(2006.5, 2010.5, color="#f4b183", alpha=0.28, lw=0, zorder=1)
+    ax2.axvspan(2018.5, 2020.5, color="#f4b183", alpha=0.28, lw=0, zorder=1)
+    ax2.plot(s1["season"], s1["mdb_ref_iwu_gl"], color=ps.SCI_INK, lw=1.2, label="CSIRO hist.", zorder=4)
     for ssp in ("SSP1-2.6", "SSP5-8.5"):
         grp = proj[proj["SSP"] == ssp].groupby("Season")["IWU_GL"]
         yrs = grp.mean().index.values
@@ -133,14 +136,22 @@ def build_graphical_abstract(out_dir=cfg.FIGURES_OUT_DIR, stem="Graphical_Abstra
         q25 = grp.quantile(0.25).rolling(7, center=True, min_periods=4).mean().values
         q75 = grp.quantile(0.75).rolling(7, center=True, min_periods=4).mean().values
         c = ps.SSP_COLORS[ssp]
-        ax2.fill_between(yrs, q25, q75, color=c, alpha=0.18, lw=0)
-        ax2.plot(yrs, mu, color=c, lw=1.4, label=ssp)
-    ax2.axvline(2024.5, color="#666666", lw=0.75, ls=":")
+        ax2.fill_between(yrs, q25, q75, color=c, alpha=0.18, lw=0, zorder=2)
+        ax2.plot(yrs, mu, color=c, lw=1.4, label=ssp, zorder=3)
+    ax2.axvline(2024.5, color="#666666", lw=0.75, ls=":", zorder=2)
     ax2.set_xlim(2001, 2100); ax2.set_xticks([2001, 2025, 2050, 2075, 2100])
-    ax2.set_ylim(1400, 5850)
+    ax2.set_ylim(1250, 6200)
+    ax2.text(2008.5, 6060, "MD\n'07-'10", ha="center", va="top", fontsize=5.6, fontweight="bold", color="#9a3412", linespacing=1.05, zorder=5)
+    ax2.text(2019.5, 6060, "'19-'20\ndrought", ha="center", va="top", fontsize=5.6, fontweight="bold", color="#9a3412", linespacing=1.05, zorder=5)
+    ax2.text(
+        2027.0, 1400,
+        "Historical droughts: -41% to -55% fallowing\nProjections: fixed 24-yr area (8,630 km$^2$)",
+        ha="left", va="bottom", fontsize=5.9, color="#7c2d12", linespacing=1.15,
+        bbox=dict(facecolor="white", edgecolor="#f4b183", lw=0.45, alpha=0.90, pad=1.6), zorder=5,
+    )
     ax2.set_ylabel("IWU (GL)", fontsize=8.0)
     ax2.set_title("Harmonised basin IWU trajectory", fontsize=8.8, fontweight="bold", pad=3)
-    ax2.legend(loc="upper right", frameon=True, facecolor="white", edgecolor="none", framealpha=0.88, fontsize=7.2, ncol=3, handlelength=1.2, columnspacing=0.8)
+    ax2.legend(loc="upper right", frameon=True, facecolor="white", edgecolor="none", framealpha=0.88, fontsize=7.0, ncol=3, handlelength=1.1, columnspacing=0.7)
     ax2.grid(True, axis="y", alpha=0.45); ax2.spines["top"].set_visible(False); ax2.spines["right"].set_visible(False)
 
     # Panel 3: Late SSP5-8.5 spatial IWU change + stippling (<6/8 GCM agreement) + mini colorbar

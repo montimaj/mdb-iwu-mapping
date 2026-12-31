@@ -56,6 +56,9 @@ def build_fig3_climate(out_dir=cfg.FIGURES_OUT_DIR, stem="Fig3_climate_timeserie
     ]
 
     for ax, (letter, hist_col, ov_col, proj_col, ylabel) in zip(axes, specs):
+        # Subtle shading for major historical droughts (Millennium 2007-2010 & 2019-2020)
+        ax.axvspan(2006.5, 2010.5, color="#f4b183", alpha=0.22, lw=0, zorder=1)
+        ax.axvspan(2018.5, 2020.5, color="#f4b183", alpha=0.22, lw=0, zorder=1)
         # Historical observational series (SILO / CMRSET)
         ax.plot(
             s1["season"], s1[hist_col],
@@ -93,6 +96,9 @@ def build_fig3_climate(out_dir=cfg.FIGURES_OUT_DIR, stem="Fig3_climate_timeserie
 
     axes[0].text(2012.5, axes[0].get_ylim()[1] * 0.98, "Historical (2001-2024)", ha="center", va="top", fontsize=7.0, color=ps.SCI_MUTED)
     axes[0].text(2062.0, axes[0].get_ylim()[1] * 0.98, "Harmonised projections (2025-2100)", ha="center", va="top", fontsize=7.0, color=ps.SCI_MUTED)
+    axes[1].set_ylim(635, 888)
+    axes[1].text(2008.5, 876, "Millennium\n('07-'10)", ha="center", va="top", fontsize=5.8, fontweight="bold", color="#9a3412", linespacing=1.05, zorder=6)
+    axes[1].text(2019.5, 876, "'19-'20\ndrought", ha="center", va="top", fontsize=5.8, fontweight="bold", color="#9a3412", linespacing=1.05, zorder=6)
     axes[-1].set_xlabel("Irrigation season (ending year)")
     axes[-1].set_xlim(2000, 2101)
     axes[-1].set_xticks([2001, 2010, 2020, 2030, 2040, 2050, 2060, 2070, 2080, 2090, 2100])
@@ -171,15 +177,19 @@ def build_fig5_etof(out_dir=cfg.FIGURES_OUT_DIR, stem="Fig5_historical_etof"):
     # Panel (b): Seasonal ET0F = sum(ETa) / sum(ET0) time series + Theil-Sen trend line
     yrs = s1["season"].values
     etf = s1["seasonal_etof_ratio"].values
-    ax_b.plot(yrs, etf, color=ps.SCI_INK, lw=1.2, marker="o", ms=3.1, zorder=4, label=r"MDB seasonal $\mathrm{ET}_{0}\mathrm{F}$")
-    # Calibration vs validation shading
-    ax_b.axvspan(2016.5, 2024.5, color="#f2ece1", alpha=0.65, zorder=1)
+    # Calibration vs validation shading + major drought bands (2007-2010 & 2019-2020)
+    ax_b.axvspan(2016.5, 2024.5, color="#f2ece1", alpha=0.55, zorder=0.5)
+    ax_b.axvspan(2006.5, 2010.5, color="#f4b183", alpha=0.28, lw=0, zorder=1)
+    ax_b.axvspan(2018.5, 2020.5, color="#f4b183", alpha=0.28, lw=0, zorder=1)
     ax_b.axvline(2016.5, color="#777777", lw=0.75, ls="--", zorder=2)
+    ax_b.plot(yrs, etf, color=ps.SCI_INK, lw=1.2, marker="o", ms=3.1, zorder=4, label=r"MDB seasonal $\mathrm{ET}_{0}\mathrm{F}$")
     # Theil-Sen line
     slope = float(mk_seas["sen_slope"])
     intercept = float(np.median(etf - slope * yrs))
     ax_b.plot(yrs, intercept + slope * yrs, color=ps.SCI_ORANGE, lw=1.25, ls="--", zorder=5, label="Theil-Sen trend (n.s.)")
-    ax_b.set_ylim(0.505, 0.692)
+    ax_b.set_ylim(0.505, 0.695)
+    ax_b.text(2008.5, 0.576, "Millennium\nDrought\n(2007-10)", ha="center", va="center", fontsize=5.4, fontweight="bold", color="#9a3412", linespacing=1.08, zorder=6)
+    ax_b.text(2019.5, 0.648, "'19-'20\ndrought", ha="center", va="top", fontsize=5.3, fontweight="bold", color="#9a3412", linespacing=1.05, zorder=6)
     ax_b.text(
         0.04, 0.04,
         f"Sen's slope = {slope:+.5f} yr$^{{-1}}$ | MK p = {mk_seas['p_value']:.3f}",
@@ -187,8 +197,8 @@ def build_fig5_etof(out_dir=cfg.FIGURES_OUT_DIR, stem="Fig5_historical_etof"):
         bbox=dict(facecolor="white", edgecolor="#cccccc", lw=0.5, pad=1.8),
     )
     ax_b.legend(loc="lower right", bbox_to_anchor=(0.99, 0.14), frameon=True, facecolor="white", edgecolor="#cccccc", framealpha=0.92, fontsize=5.8, handlelength=1.5)
-    ax_b.text(2008.5, 0.686, "Calibration\n(2001-2016)", ha="center", va="top", fontsize=6.2, color=ps.SCI_MUTED)
-    ax_b.text(2020.5, 0.686, "Validation\n(2017-2024)", ha="center", va="top", fontsize=6.2, color=ps.SCI_MUTED)
+    ax_b.text(2008.5, 0.689, "Calibration\n(2001-2016)", ha="center", va="top", fontsize=6.2, color=ps.SCI_MUTED)
+    ax_b.text(2020.5, 0.689, "Validation\n(2017-2024)", ha="center", va="top", fontsize=6.2, color=ps.SCI_MUTED)
     ax_b.set_xlabel("Irrigation season (ending year)")
     ax_b.set_ylabel(r"Seasonal $\mathrm{ET}_{0}\mathrm{F}$ ($\Sigma\mathrm{ET}_{a} / \Sigma\mathrm{ET}_{0}$)")
     ax_b.set_xlim(2000.3, 2024.7)
@@ -272,15 +282,19 @@ def build_fig7_validation(out_dir=cfg.FIGURES_OUT_DIR, stem="Fig7_validation"):
     # (b) Seasonal IWU Volume validation (GL)
     yrs = s2["season"].values
     est_gl = s2["est_kg_gl"].values if use_kg else s2["est_lumped_gl"].values
+    ax_b.axvspan(2018.5, 2020.5, color="#f4b183", alpha=0.22, lw=0, zorder=1)
+    ax_b.axvspan(2020.5, 2023.5, color="#a7d9d4", alpha=0.22, lw=0, zorder=1)
     ax_b.plot(yrs, s2["ref_iwu_gl"], color=ps.SCI_INK, lw=1.35, marker="s", ms=3.5, label="CSIRO reference", zorder=5)
     ax_b.plot(yrs, est_gl, color=ps.SCI_BLUE, lw=1.25, marker="o", ms=3.5, label="OTTER (primary)", zorder=6)
     ax_b.plot(yrs, s2["est_otter_obs_eta_gl"], color=ps.SCI_AQUA, lw=1.0, ls="-.", marker="^", ms=3.0, label="OTTER (obs. ETa)", zorder=4)
     ax_b.plot(yrs, s2["est_cropwat_kg_gl"], color=ps.SCI_ORANGE, lw=0.95, ls="--", marker="d", ms=2.8, label="FAO CROPWAT (monthly)", zorder=3)
     ax_b.set_xlabel("Irrigation season (20xx)")
     ax_b.set_ylabel("Seasonal IWU volume (GL)")
-    ax_b.set_ylim(680, 5580)
+    ax_b.set_ylim(680, 5950)
     ax_b.set_xticks(yrs)
     ax_b.set_xticklabels([str(v)[2:] for v in yrs])
+    ax_b.text(2019.5, 5840, "2019-20\ndrought", ha="center", va="top", fontsize=5.1, fontweight="bold", color="#9a3412", linespacing=1.05, zorder=6)
+    ax_b.text(2022.0, 5840, "2021-23\nLa Niña", ha="center", va="top", fontsize=5.1, fontweight="bold", color="#0f766e", linespacing=1.05, zorder=6)
     ax_b.text(
         0.04, 0.04,
         f"OTTER: {ps.R2} = {iwu_row['vol_R2']:.3f} | NSE = {iwu_row['vol_NSE']:.2f}\n"
@@ -297,15 +311,19 @@ def build_fig7_validation(out_dir=cfg.FIGURES_OUT_DIR, stem="Fig7_validation"):
     # (c) Seasonal IWU Depth validation (mm) -- decouples shared annual IA variance!
     est_mm = s2["est_kg_mm"].values if use_kg else s2["est_lumped_mm"].values
     obs_otter_mm = s2["est_otter_obs_eta_gl"].values / s2["irrigated_area_km2"].values * 1e3
+    ax_c.axvspan(2018.5, 2020.5, color="#f4b183", alpha=0.22, lw=0, zorder=1)
+    ax_c.axvspan(2020.5, 2023.5, color="#a7d9d4", alpha=0.22, lw=0, zorder=1)
     ax_c.plot(yrs, s2["ref_iwu_mm"], color=ps.SCI_INK, lw=1.35, marker="s", ms=3.5, zorder=5)
     ax_c.plot(yrs, est_mm, color=ps.SCI_BLUE, lw=1.25, marker="o", ms=3.5, zorder=6)
     ax_c.plot(yrs, obs_otter_mm, color=ps.SCI_AQUA, lw=1.0, ls="-.", marker="^", ms=3.0, zorder=4)
     ax_c.plot(yrs, s2["est_cropwat_kg_mm"], color=ps.SCI_ORANGE, lw=0.95, ls="--", marker="d", ms=2.8, zorder=3)
     ax_c.set_xlabel("Irrigation season (20xx)")
     ax_c.set_ylabel("Seasonal IWU depth (mm)")
-    ax_c.set_ylim(115, 605)
+    ax_c.set_ylim(115, 650)
     ax_c.set_xticks(yrs)
     ax_c.set_xticklabels([str(v)[2:] for v in yrs])
+    ax_c.text(2019.5, 638, "2019-20\ndrought", ha="center", va="top", fontsize=5.1, fontweight="bold", color="#9a3412", linespacing=1.05, zorder=6)
+    ax_c.text(2022.0, 638, "2021-23\nLa Niña", ha="center", va="top", fontsize=5.1, fontweight="bold", color="#0f766e", linespacing=1.05, zorder=6)
     ax_c.text(
         0.04, 0.04,
         f"OTTER: {ps.R2} = {iwu_row['depth_R2']:.3f} | NSE = {iwu_row['depth_NSE']:.2f}\n"
