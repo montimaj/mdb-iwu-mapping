@@ -32,9 +32,9 @@ def _sha256(path: Path) -> str:
 
 def _fmt_size(n_bytes: int) -> str:
     if n_bytes >= 1 << 20:
-        return f"{n_bytes / (1 << 20):.2f} MB"
+        return f"{round(n_bytes / (1 << 20))} MB"
     if n_bytes >= 1 << 10:
-        return f"{n_bytes / (1 << 10):.1f} KB"
+        return f"{round(n_bytes / (1 << 10))} KB"
     return f"{n_bytes} B"
 
 
