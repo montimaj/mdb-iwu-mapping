@@ -158,6 +158,12 @@ Muturi, J. W., Majumdar, S., Onyinkwa, A. O., Ndehedehe, C. E., & Kennard, M. J.
 
 See [`DATA_README.md`](DATA_README.md) and [`MANIFEST.md`](MANIFEST.md) for the complete upstream licence audit, dual-licence carve-out (`CC-BY-4.0` for derived outputs; `Apache-2.0` for bundled code, see `LICENSE` and `NOTICE`), and explicit non-redistribution exclusions (HydroSHEDS/HydroRIVERS and raw NASA/CSIRO/SILO/SLGA/CMRSET inputs).
 
+## Acknowledgements
+
+- **Funding:** Jackline W. Muturi was supported by a Faculty for the Future Fellowship from the Schlumberger Foundation. Christopher E. Ndehedehe is supported by the Australian Research Council (`DE230101327`). Sayantan Majumdar acknowledges support from NASA (Grant No. `80NSSC26K0983`) and the U.S. Army Corps of Engineers (Grant No. `W912HZ25C0016`), which supported the development of the [`pyCropWat`](https://doi.org/10.5281/zenodo.18201619) Python package used in this research.
+- **Open-source tools & platforms:** We thank the OpenET Consortium and the OTTER development team for making `OTTER v1.0.1`, `openet-refet-gee`, and `refet` openly available, as well as Google Earth Engine, the [Google Earth Engine Community Catalog](https://gee-community-catalog.org/) (Roy et al., 2026), and AWS Open Data for cloud compute and hosting.
+- **Open-access data providers:** We gratefully acknowledge CSIRO, TERN, Queensland Government SILO, NASA NEX-GDDP-CMIP6, FAO and IIASA, Beck et al. (2023), HydroSHEDS/HydroRIVERS, the Australian Bureau of Statistics (ABS), and the Murray-Darling Basin Authority (MDBA).
+
 ## Licence
 
 - **Source code:** [Apache License 2.0](LICENSE) (see [NOTICE](NOTICE))
