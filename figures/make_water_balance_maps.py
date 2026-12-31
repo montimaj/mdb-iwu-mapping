@@ -1,5 +1,5 @@
 """Historical 0.05-deg water-balance primary dataset maps (Fig. 6) and
-6-method effective precipitation spatial comparison (Fig. S6).
+6-method effective precipitation spatial comparison (Fig. S5).
 
 Single-source-of-truth design: reads directly from
 `data/processed/historical_monthly_0p05deg_2001_2024.nc`,
@@ -225,8 +225,8 @@ def build_fig6_primary_maps(out_dir=cfg.FIGURES_OUT_DIR, stem="Fig6_historical_w
     print(f"[FIG] Saved {pdf_p.name} & {png_p.name} (fonts={ps.audit_pdf_fonts(pdf_p)})", flush=True)
 
 
-def build_fig_s6_peff_comparison_maps(out_dir=cfg.FIGURES_OUT_DIR, stem="FigS6_peff_method_maps"):
-    """Figure S6 (SI): 2x3 spatial comparison of all 6 gridded 0.05-deg Peff methods."""
+def build_fig_s5_peff_comparison_maps(out_dir=cfg.FIGURES_OUT_DIR, stem="FigS5_peff_method_maps"):
+    """Figure S5 (SI): 2x3 spatial comparison of all 6 gridded 0.05-deg Peff methods."""
     ps.apply_pub_style(font_size=7.3)
     mdb, states, riv_major = _load_basemaps()
     surfaces, extent = _compute_24yr_005_surfaces()
@@ -278,7 +278,7 @@ def build_fig_s6_peff_comparison_maps(out_dir=cfg.FIGURES_OUT_DIR, stem="FigS6_p
 
 def build_all() -> None:
     build_fig6_primary_maps()
-    build_fig_s6_peff_comparison_maps()
+    build_fig_s5_peff_comparison_maps()
 
 
 if __name__ == "__main__":

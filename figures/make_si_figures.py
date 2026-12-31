@@ -1,12 +1,12 @@
-"""Supplementary Figures S1-S5, S7-S8 (all single-source-of-truth from results/).
+"""Supplementary Figures S1-S4, S6-S8 (all single-source-of-truth from results/; paired with FigS5_peff_method_maps).
 
-  - FigS1_silo_harmonisation   : 6-panel SILO bias-adjustment diagnostics (spatial ET0/rain bias maps, KG QDM curves, zone bars + 8-GCM spread)
-  - FigS2_individual_gcms      : Individual 8-GCM projected IWU trajectories across all 4 SSPs
-  - FigS3_validation_peff_mk   : Seasonal IWU validation (depth RMSD across 7 water-balance / Peff methods) + month-specific MK slopes
-  - FigS4_kg_aridification     : 1991-2020 vs 2071-2099 Koppen-Geiger shifts over MDB irrigated land (SSP5-8.5 + shift bars)
-  - FigS5_anova_area_sensitivity: ANOVA method sensitivity (raw eta^2, unbiased, Bosshard-4, annual internal) + +/-10% IA bounds
-  - FigS7_spatial_anova_gradient: North-to-south KG-zone unbiased ANOVA bars + 0.25-deg spatial Late SSP/(GCM+SSP) map
-  - FigS8_otter_mechanics      : 0.05-deg SLGA root-zone AWS_max map, OTTER MAD sensitivity, and OTTER vs. CROPWAT + deep perc.
+  - FigS1_otter_mechanics       : 0.05-deg SLGA root-zone AWS_max map, OTTER MAD sensitivity, and OTTER vs. CROPWAT + deep perc.
+  - FigS2_silo_harmonisation    : 6-panel SILO bias-adjustment diagnostics (spatial ET0/rain bias maps, KG QDM curves, zone bars + 8-GCM spread)
+  - FigS3_anova_area_sensitivity: ANOVA method sensitivity (raw eta^2, unbiased, Bosshard-4, annual internal) + +/-10% IA bounds
+  - FigS4_validation_peff_mk    : Seasonal IWU validation (depth RMSD across 7 water-balance / Peff methods) + month-specific MK slopes
+  - FigS6_kg_aridification      : 1991-2020 vs 2071-2099 Koppen-Geiger shifts over MDB irrigated land (SSP5-8.5 + shift bars)
+  - FigS7_individual_gcms       : Individual 8-GCM projected IWU trajectories across all 4 SSPs
+  - FigS8_spatial_anova_gradient: North-to-south KG-zone unbiased ANOVA bars + 0.25-deg spatial Late SSP/(GCM+SSP) map
 """
 
 from __future__ import annotations
@@ -33,8 +33,8 @@ from src import plot_style as ps
 MONTH_ABBR = [calendar.month_abbr[m] for m in cfg.IRRIGATION_MONTHS]
 
 
-def build_fig_s1_harmonisation(out_dir=cfg.FIGURES_OUT_DIR, stem="FigS1_silo_harmonisation"):
-    """Figure S1: Spatial raw bias maps (ET0 and rainfall), KG-zone QDM curves, and zone bars with 8-GCM spread."""
+def build_fig_s2_harmonisation(out_dir=cfg.FIGURES_OUT_DIR, stem="FigS2_silo_harmonisation"):
+    """Figure S2: Spatial raw bias maps (ET0 and rainfall), KG-zone QDM curves, and zone bars with 8-GCM spread."""
     ps.apply_pub_style(font_size=7.2)
     diag = pd.read_csv(cfg.RESULTS_DIR / "silo_vs_cmip6_overlap_diagnostics.csv")
     fit = diag[diag["window"] == "Historical fit (2001-2014)"]
@@ -204,7 +204,7 @@ def build_fig_s1_harmonisation(out_dir=cfg.FIGURES_OUT_DIR, stem="FigS1_silo_har
     print(f"[FIG] Saved {pdf_p.name} & {png_p.name} (fonts={ps.audit_pdf_fonts(pdf_p)})", flush=True)
 
 
-def build_fig_s2_individual_gcms(out_dir=cfg.FIGURES_OUT_DIR, stem="FigS2_individual_gcms"):
+def build_fig_s7_individual_gcms(out_dir=cfg.FIGURES_OUT_DIR, stem="FigS7_individual_gcms"):
     ps.apply_pub_style(font_size=7.4)
     proj = pd.read_csv(cfg.RESULTS_DIR / "projected_seasonal_mdb_2025_2100.csv")
 
@@ -242,7 +242,7 @@ def build_fig_s2_individual_gcms(out_dir=cfg.FIGURES_OUT_DIR, stem="FigS2_indivi
     print(f"[FIG] Saved {pdf_p.name} & {png_p.name}", flush=True)
 
 
-def build_fig_s3_validation_mk(out_dir=cfg.FIGURES_OUT_DIR, stem="FigS3_validation_peff_mk"):
+def build_fig_s4_validation_mk(out_dir=cfg.FIGURES_OUT_DIR, stem="FigS4_validation_peff_mk"):
     ps.apply_pub_style(font_size=7.4)
     val = pd.read_csv(cfg.RESULTS_DIR / "validation_iwu_peff_methods_2017_2024.csv")
     stat = pd.read_csv(cfg.RESULTS_DIR / "historical_etof_stationarity.csv")
@@ -296,7 +296,7 @@ def build_fig_s3_validation_mk(out_dir=cfg.FIGURES_OUT_DIR, stem="FigS3_validati
     print(f"[FIG] Saved {pdf_p.name} & {png_p.name}", flush=True)
 
 
-def build_fig_s4_kg_aridification(out_dir=cfg.FIGURES_OUT_DIR, stem="FigS4_kg_aridification"):
+def build_fig_s6_kg_aridification(out_dir=cfg.FIGURES_OUT_DIR, stem="FigS6_kg_aridification"):
     ps.apply_pub_style(font_size=7.4)
     mdb, states, riv_major = _load_mdb_context()
     with xr.open_dataset(cfg.PROCESSED_DIR / "irrigated_area_0p05deg_annual.nc") as ds_a:
@@ -374,7 +374,7 @@ def build_fig_s4_kg_aridification(out_dir=cfg.FIGURES_OUT_DIR, stem="FigS4_kg_ar
     print(f"[FIG] Saved {pdf_p.name} & {png_p.name}", flush=True)
 
 
-def build_fig_s5_anova_area(out_dir=cfg.FIGURES_OUT_DIR, stem="FigS5_anova_area_sensitivity"):
+def build_fig_s3_anova_area(out_dir=cfg.FIGURES_OUT_DIR, stem="FigS3_anova_area_sensitivity"):
     ps.apply_pub_style(font_size=7.4)
     anv = pd.read_csv(cfg.RESULTS_DIR / "uncertainty_anova_summary.csv")
     mdb_a = anv[anv["Region"] == "MDB"].set_index("Period")
@@ -437,8 +437,8 @@ def _load_mdb_context():
     return mdb, states, riv_major
 
 
-def build_fig_s7_spatial_anova(out_dir=cfg.FIGURES_OUT_DIR, stem="FigS7_spatial_anova_gradient"):
-    """Figure S7: North-to-south KG-zone unbiased ANOVA + 0.25-deg spatial Late SSP dominance map."""
+def build_fig_s8_spatial_anova(out_dir=cfg.FIGURES_OUT_DIR, stem="FigS8_spatial_anova_gradient"):
+    """Figure S8: North-to-south KG-zone unbiased ANOVA + 0.25-deg spatial Late SSP dominance map."""
     ps.apply_pub_style(font_size=7.4)
     anv = pd.read_csv(cfg.RESULTS_DIR / "uncertainty_anova_summary.csv")
     mdb, states, riv_major = _load_mdb_context()
@@ -542,8 +542,8 @@ def build_fig_s7_spatial_anova(out_dir=cfg.FIGURES_OUT_DIR, stem="FigS7_spatial_
     print(f"[FIG] Saved {pdf_p.name} & {png_p.name} (fonts={ps.audit_pdf_fonts(pdf_p)})", flush=True)
 
 
-def build_fig_s8_otter_mechanics(out_dir=cfg.FIGURES_OUT_DIR, stem="FigS8_otter_mechanics"):
-    """Figure S8: SLGA AWS_max map, OTTER MAD sensitivity, and OTTER vs. CROPWAT + deep perc."""
+def build_fig_s1_otter_mechanics(out_dir=cfg.FIGURES_OUT_DIR, stem="FigS1_otter_mechanics"):
+    """Figure S1: SLGA AWS_max map, OTTER MAD sensitivity, and OTTER vs. CROPWAT + deep perc."""
     ps.apply_pub_style(font_size=7.2)
     mdb, states, riv_major = _load_mdb_context()
 
@@ -660,13 +660,13 @@ def build_fig_s8_otter_mechanics(out_dir=cfg.FIGURES_OUT_DIR, stem="FigS8_otter_
 
 
 def build_all_si_figures() -> None:
-    build_fig_s1_harmonisation()
-    build_fig_s2_individual_gcms()
-    build_fig_s3_validation_mk()
-    build_fig_s4_kg_aridification()
-    build_fig_s5_anova_area()
-    build_fig_s7_spatial_anova()
-    build_fig_s8_otter_mechanics()
+    build_fig_s1_otter_mechanics()
+    build_fig_s2_harmonisation()
+    build_fig_s3_anova_area()
+    build_fig_s4_validation_mk()
+    build_fig_s6_kg_aridification()
+    build_fig_s7_individual_gcms()
+    build_fig_s8_spatial_anova()
 
 
 if __name__ == "__main__":

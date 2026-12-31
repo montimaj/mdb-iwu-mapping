@@ -28,7 +28,7 @@
       "affiliation": "School of Environment & Science and Australian Rivers Institute, Griffith University, Australia"
     }
   ],
-  "description": "Harmonised historical (2001-2024) and CMIP6-projected (2025-2100) irrigation water use (IWU) datasets generated with ASCE-EWRI (2005, 2025) Penman-Monteith reference evapotranspiration (openet-refet-gee and refet) and the continuous daily two-layer OTTER v1.0.1 root-zone soil-water balance model, Koppen-Geiger climate-zone stratifications, multi-method ANOVA uncertainty decompositions, phenological sensitivity tables, Cloud-Optimized GeoTIFFs, publication figures, and reproducible Python pipeline code for the Murray-Darling Basin, Australia. Dual-licence notice: derived harmonised datasets in this Zenodo deposit are licensed under CC-BY-4.0, while the bundled source code is licensed under the Apache License 2.0 (see LICENSE and NOTICE). Third-party upstream inputs (SILO, CMRSET Landsat v2.2, CSIRO Collection 73785, CSIRO SLGA soils, MERIT DEM, NASA NEX-GDDP-CMIP6, Beck et al. 2023 Koppen-Geiger maps, FAO HWSD v2 AWC, HydroSHEDS, and HydroRIVERS) are not redistributed raw and retain their providers' licences and attributions (see DATA_README.md and MANIFEST.md).",
+  "description": "Harmonised historical (2001-2024) and CMIP6-projected (2025-2100) irrigation water use (IWU) datasets generated with ASCE-EWRI (2005, 2025) Penman-Monteith reference evapotranspiration (openet-refet-gee [Morton, 2025] and refet [Morton, 2026]) and the continuous daily two-layer root-zone soil-water balance model, Open Tool for Tracking Effective Precipitation (OTTER v1.0.1; Doherty et al., 2026), Koppen-Geiger climate-zone stratifications, multi-method ANOVA uncertainty decompositions, phenological sensitivity tables, continuous 2001-2100 Cloud-Optimized GeoTIFFs and NetCDF cubes, publication figures, and reproducible Python pipeline code for the Murray-Darling Basin, Australia. Dual-licence notice: derived harmonised datasets in this Zenodo deposit are licensed under CC-BY-4.0, while the bundled source code archive (mdb-iwu-mapping-1.0.0.zip) is licensed under the Apache License 2.0 (see LICENSE and NOTICE). Third-party upstream inputs (SILO, CMRSET Landsat v2.2, CSIRO Collection 73785, CSIRO SLGA soils, MERIT DEM, NASA NEX-GDDP-CMIP6, Beck et al. 2023 Koppen-Geiger maps, FAO HWSD v2 AWC [FAO & IIASA, 2023; Roy et al., 2026], HydroSHEDS, and HydroRIVERS) are not redistributed raw and retain their providers' licences and attributions (see DATA_README.md and MANIFEST.md).",
   "keywords": [
     "irrigation water use",
     "soil water balance",
@@ -47,6 +47,16 @@
       "identifier": "https://github.com/montimaj/mdb-iwu-mapping",
       "relation": "isSupplementTo",
       "scheme": "url"
+    },
+    {
+      "identifier": "https://mdb-iwu.projects.earthengine.app/view/explorer",
+      "relation": "isSupplementedBy",
+      "scheme": "url"
+    },
+    {
+      "identifier": "10.4060/cc3823en",
+      "relation": "cites",
+      "scheme": "doi"
     },
     {
       "identifier": "10.25919/te6k-s377",

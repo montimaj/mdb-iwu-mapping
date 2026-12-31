@@ -859,7 +859,7 @@ sidebar.add(ui.Label(
 sidebar.add(heading('Data, Code, and Attribution', '12px'));
 sidebar.add(ui.Label('Zenodo Data Archive (v1.0.0, CC BY 4.0)', {fontSize: '11px', margin: '1px 0'}, 'https://doi.org/10.5281/zenodo.25514394'));
 sidebar.add(ui.Label('GitHub Repository (Apache-2.0 License)', {fontSize: '11px', margin: '1px 0'}, 'https://github.com/montimaj/mdb-iwu-mapping'));
-sidebar.add(note('Upstream sources: TERN/CSIRO CMRSET v2.2, CSIRO SLGA (Grundy et al., 2015), MERIT DEM v1.0.3 (Yamazaki et al., 2017), and NASA NEX-GDDP-CMIP6 via Google Earth Engine (Gorelick et al., 2017) and AWS Open Data S3; FAO HWSD v2 via GEE Community Catalog (Roy et al., 2026); SILO (Queensland Gov.); CSIRO Collection 73785; Beck et al. (2023) Koppen-Geiger; MDBA boundary.'));
+sidebar.add(note('Upstream sources: TERN/CSIRO CMRSET v2.2, CSIRO SLGA (Grundy et al., 2015), MERIT DEM v1.0.3 (Yamazaki et al., 2017), and NASA NEX-GDDP-CMIP6 via Google Earth Engine (Gorelick et al., 2017) and AWS Open Data S3; FAO HWSD v2 via GEE Community Catalog (FAO & IIASA, 2023; Roy et al., 2026); SILO (Queensland Gov.); CSIRO Collection 73785; Beck et al. (2023) Koppen-Geiger; MDBA boundary.'));
 
 // ------------------------------------------------------------------ Dynamic Map Legend
 var legendPanel = ui.Panel({
@@ -1194,9 +1194,12 @@ projMetricSel.onChange(function (v) {
   if (state.projPeriod === 'custom' && !cfgM.customSupported) {
     state.projPeriod = 'late';
     projPeriodSel.setValue('Late (2076-2100)', false);
+    projCustomYrPanel.style().set('shown', false);
+    projCustomNote.style().set('shown', true);
+  } else {
+    projCustomYrPanel.style().set('shown', state.projPeriod === 'custom' && !!cfgM.customSupported);
+    projCustomNote.style().set('shown', false);
   }
-  projCustomYrPanel.style().set('shown', state.projPeriod === 'custom' && !!cfgM.customSupported);
-  projCustomNote.style().set('shown', state.projPeriod === 'custom' && !cfgM.customSupported);
   refreshMap();
 });
 projSspSel.onChange(function (v) {
@@ -1326,8 +1329,10 @@ mainMap.onClick(function (coords) {
       return (signed && val >= 0 ? '+' : '') + Number(val).toFixed(dec);
     }
 
-    var kgNow = KG_CODE_NAMES[res.kg.kg_1991_2020] || ('Code ' + res.kg.kg_1991_2020);
-    var kgFut = KG_CODE_NAMES[res.kg.kg_2071_2099_ssp585] || ('Code ' + res.kg.kg_2071_2099_ssp585);
+    var kgNow = (res.kg && res.kg.kg_1991_2020 !== null && res.kg.kg_1991_2020 !== undefined)
+      ? (KG_CODE_NAMES[res.kg.kg_1991_2020] || ('Code ' + res.kg.kg_1991_2020)) : 'Outside mask';
+    var kgFut = (res.kg && res.kg.kg_2071_2099_ssp585 !== null && res.kg.kg_2071_2099_ssp585 !== undefined)
+      ? (KG_CODE_NAMES[res.kg.kg_2071_2099_ssp585] || ('Code ' + res.kg.kg_2071_2099_ssp585)) : 'Outside mask';
     var cardLines = [
       'Location: ' + where,
       'Climate Zone: ' + kgNow + ' -> ' + kgFut + ' (2071-2099 SSP5-8.5)'

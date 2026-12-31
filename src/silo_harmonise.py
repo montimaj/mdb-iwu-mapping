@@ -431,7 +431,7 @@ def fit_and_verify_silo_harmonisation() -> None:
                 is_precip=True,
             )
 
-    # Evaluate irrigation-season (Sep-Apr) diagnostics for Fig. 3 & Fig. S1
+    # Evaluate irrigation-season (Sep-Apr) diagnostics for Fig. 3 & Fig. S2
     diag_rows = []
     overlap_series_rows = []
     for reg in ["MDB"] + zones:

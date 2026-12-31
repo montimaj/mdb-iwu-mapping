@@ -129,10 +129,10 @@ mdb-iwu-mapping/
 │   ├── make_fig1_study_area.py        # Fig. 1: 3-panel Study Area, KG zones, and resolution gap
 │   ├── make_fig2_workflow.py          # Fig. 2: Pure-vector 4-stage methodological workflow
 │   ├── make_fig4_phenology.py         # Fig. 4: MDB & 30 m Griffith-Leeton modal phenology maps
-│   ├── make_water_balance_maps.py     # Fig. 6 (3-panel ETa/Peff/IWU) & Fig. S6 (6-method Peff maps)
+│   ├── make_water_balance_maps.py     # Fig. 6 (3-panel ETa/Peff/IWU) & Fig. S5 (6-method Peff maps)
 │   ├── make_main_charts.py            # Figs. 3, 5, 7, 8, 10, 11, 12
 │   ├── make_fig9_spatial_iwu.py       # Fig. 9: 4x3 spatial IWU & change maps with <6/8 GCM stippling
-│   ├── make_si_figures.py             # Figs. S1-S5, S7-S8 (QDM, 8 GCMs, validation, KG, ANOVA, OTTER)
+│   ├── make_si_figures.py             # Figs. S1-S4, S6-S8 (OTTER, QDM, ANOVA, validation, KG, 8 GCMs, spatial ANOVA)
 │   ├── make_graphical_abstract.py     # Data-driven Elsevier 2.5:1 Graphical Abstract + 500x200 preview
 │   └── output/                        # Arial-only Type 42 PDFs + 600 DPI PNGs
 ├── results/

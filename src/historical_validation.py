@@ -369,7 +369,6 @@ def run_historical_validation() -> Dict:
 
     aws_max_05 = ds_otter05["aws_max_mm"].values[rr05, cc05].astype(np.float32)
     aws_u_05 = ds_otter05["aws_u_mm"].values[rr05, cc05].astype(np.float32)
-    aws_100_05 = ds_otter05["aws_100_mm"].values[rr05, cc05].astype(np.float32)
     cn_05 = ds_otter05["cn"].values[rr05, cc05].astype(np.float32)
 
     # Slice daily SILO to active irrigated cells up to 2024-04-30 (end of season 2024)
@@ -698,7 +697,7 @@ def run_historical_validation() -> Dict:
     ])
     jensen_df.to_csv(out_dir / "validation_jensen_scale_decomposition.csv", index=False)
 
-    # Annual Table S2 comparing CSIRO Reference, OTTER (primary), OTTER (obs ETa), and FAO CROPWAT
+    # Annual validation table (Table S3; legacy table_s2 filename) comparing CSIRO Reference, OTTER (primary), OTTER (obs ETa), and FAO CROPWAT
     o_kg_gl = otter_cal_kg["iwu_gl"][val_s_idxs]
     o_kg_mm = otter_cal_kg["iwr_mm"][val_s_idxs]
     o_lu_gl = otter_cal_lump["iwu_gl"][val_s_idxs]

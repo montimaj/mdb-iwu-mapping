@@ -47,9 +47,14 @@ def _zip_files(zip_path: Path, pairs: list[tuple[Path, str]]) -> int:
 
 
 def assemble_zenodo() -> None:
+    preserved_source_zips: list[tuple[str, bytes]] = []
     if ZDIR.exists():
+        for existing in sorted(ZDIR.glob("mdb-iwu-mapping-*.zip")):
+            preserved_source_zips.append((existing.name, existing.read_bytes()))
         shutil.rmtree(ZDIR)
     ZDIR.mkdir(parents=True, exist_ok=True)
+    for zname, zbytes in preserved_source_zips:
+        (ZDIR / zname).write_bytes(zbytes)
 
     # 1. Loose top-level visual preview (markdown/license/code live in the GitHub v1.0.0 source zip)
     loose_docs = [
@@ -63,7 +68,7 @@ def assemble_zenodo() -> None:
         (cfg.RESULTS_DIR / "projected_period_by_kg_summary.csv", "projected_period_by_kg_summary.csv", "CC-BY-4.0", "Projected seasonal IWU & depth stratified by Koppen-Geiger climate zone"),
         (cfg.RESULTS_DIR / "uncertainty_anova_summary.csv", "uncertainty_anova_summary.csv", "CC-BY-4.0", "Multi-method ANOVA variance decomposition (raw eta2, unbiased, Bosshard-4, annual internal)"),
         (cfg.RESULTS_DIR / "phenology_sensitivity_mdb_table6.csv", "phenology_sensitivity_mdb_table6.csv", "CC-BY-4.0", "MDB multiplicative crop-composition sensitivity (Table 7)"),
-        (cfg.RESULTS_DIR / "phenology_sensitivity_griffith_table_s4.csv", "phenology_sensitivity_griffith_table_s4.csv", "CC-BY-4.0", "Griffith-Leeton multiplicative crop-composition sensitivity (Table S4)"),
+        (cfg.RESULTS_DIR / "phenology_sensitivity_griffith_table_s4.csv", "phenology_sensitivity_griffith_table_s4.csv", "CC-BY-4.0", "Griffith-Leeton multiplicative crop-composition sensitivity (Table S7)"),
         (cfg.RESULTS_DIR / "projected_spatial_period_maps.nc", "projected_spatial_period_maps.nc", "CC-BY-4.0", "0.25-deg spatial ensemble-mean IWU, period deltas, and inter-GCM sign-agreement NetCDF"),
         (cfg.PROCESSED_DIR / "historical_otter_0p05deg_2001_2024.nc", "historical_otter_0p05deg_2001_2024.nc", "CC-BY-4.0", "Continuous historical (2001-2024, 24 seasons) 0.05-deg OTTER daily water-balance NetCDF cube"),
         (cfg.PROCESSED_DIR / "projected_seasonal_cubes_0p25deg_2025_2100.nc", "projected_seasonal_cubes_0p25deg_2025_2100.nc", "CC-BY-4.0", "Continuous projected (2025-2100, 76 seasons x 4 SSPs x 8 individual GCMs) 0.25-deg OTTER NetCDF cube"),
@@ -89,9 +94,20 @@ def assemble_zenodo() -> None:
         for p in sorted((cfg.GEE_STAGING_DIR / sub).glob("*.tif")):
             cog_pairs.append((p, f"{sub}/{p.name}"))
     manifest_json = cfg.GEE_STAGING_DIR / "gee_asset_manifest.json"
-    if manifest_json.exists():
-        cog_pairs.append((manifest_json, "gee_asset_manifest.json"))
-    n_cog = _zip_files(ZDIR / "cogs_2001_2100.zip", cog_pairs)
+    sanitized_manifest = ZDIR / "_gee_asset_manifest_sanitized.json"
+    try:
+        if manifest_json.exists():
+            import json
+            mdata = json.loads(manifest_json.read_text(encoding="utf-8"))
+            for section in ("images", "tables"):
+                for entry in mdata.get(section, []):
+                    entry.pop("local_path", None)
+            sanitized_manifest.write_text(json.dumps(mdata, indent=2) + "\n", encoding="utf-8")
+            cog_pairs.append((sanitized_manifest, "gee_asset_manifest.json"))
+        n_cog = _zip_files(ZDIR / "cogs_2001_2100.zip", cog_pairs)
+    finally:
+        if sanitized_manifest.exists():
+            sanitized_manifest.unlink()
     manifest_rows.append((
         "cogs_2001_2100.zip",
         n_cog,
@@ -144,7 +160,7 @@ def assemble_zenodo() -> None:
 - `Irrigated_Area_km2` / `irrigated_area_km2`: Geodesic irrigated area (`km2`; 24-season mean `8,630.47 km2` MDB, `893.20 km2` Griffith-Leeton).
 - `IWU_GL`: Seasonal irrigation water use (synonymous with irrigation consumptive use; `GL`, `1 GL = 10^6 m3 = 10^3 mm km2`), excluding conveyance and application losses.
 - `IWR_mm`: Irrigated-area-weighted seasonal IWU depth (`mm season-1`).
-- `ET0_harm_mm`, `ETa_harm_mm`, `Rainfall_harm_mm`, `Peff_harm_mm`: SILO-harmonised seasonal reference ET, actual ET, rainfall, and daily OTTER v1.0.1 effective precipitation (`mm season-1`).
+- `ET0_harm_mm`, `ETa_harm_mm`, `Rainfall_harm_mm`, `Peff_harm_mm`: SILO-harmonised seasonal reference ET, actual ET, rainfall, and daily Open Tool for Tracking Effective Precipitation (OTTER v1.0.1; Doherty et al., 2026) effective precipitation (`mm season-1`).
 - `Runoff_mm`, `DeepPerc_mm` (projected CSV) and `otter_ro_mm`, `otter_dperc_mm` (historical and validation CSVs): Seasonal surface runoff and deep percolation from the continuous daily two-layer OTTER root-zone soil-water balance (`mm season-1`).
 - `silo_hs_et0_mm`, `hs_minus_pm_structural_bias_mm`, `hs_minus_pm_structural_bias_pct` (in `evidence_tables.zip/results/silo_vs_cmip6_overlap_diagnostics.csv`): Optional diagnostic columns comparing temperature-only Hargreaves-Samani `ET0` against SILO Penman-Monteith `ET0` (not used in ASCE-PM projections).
 - `eta2_*_pct`, `unbiased_var_*_pct`, `bosshard4_*_pct`, `annual_share_*_pct`: Two-way and three-component ANOVA variance shares (`%`, summing strictly to `100.0%`).
@@ -152,21 +168,21 @@ def assemble_zenodo() -> None:
 
 ## Continuous 2001-2100 Gridded NetCDFs & Cloud-Optimized GeoTIFFs (`cogs_2001_2100.zip`)
 
-- **CRS:** `EPSG:4326` (WGS 84); historical OTTER grids at `0.05 deg` (`266 x 281`, `138.50..152.50E, -37.75..-24.50S`); projected CMIP6 OTTER grids at `0.25 deg` (`53 x 56`, `138.625..152.375E, -37.625..-24.625S`).
-- **`historical_otter_0p05deg_2001_2024.nc` (`24 seasons x 266 x 281`):** Continuous historical 5 km OTTER water balance variables: `otter_iwr_mm`, `otter_iwu_gl`, `otter_peff_mm`, `otter_ro_mm`, `otter_dperc_mm`, `otter_obs_eta_iwr_mm`.
-- **`projected_seasonal_cubes_0p25deg_2025_2100.nc` (`76 seasons x 4 SSPs x 8 GCMs x 53 x 56`):** Complete individual-GCM annual 0.25 deg OTTER projections: `iwu_gl`, `iwr_mm`, `et0_harm_mm`, `rain_harm_mm`, `eta_harm_mm`, `peff_harm_mm`.
-- **`projected_spatial_period_maps.nc` (`4 SSPs x 3 periods x 53 x 56`):** Ensemble-mean period summary maps: `ens_mean_iwu_gl` (GL/cell), `ens_mean_iwr_mm` (mm), `ens_delta_iwu_gl` (GL change vs. Early 2025-2050), `ens_delta_iwu_pct` (% change), `gcm_sign_agreement` (integer `0..8` count of GCMs agreeing with ensemble-mean sign), `irrigated_area_24yr_km2` (km2/cell).
+- **CRS & grid orientation:** `EPSG:4326` (WGS 84), latitude ordered north-to-south (descending). Historical OTTER grids use `0.05 deg` (`lat=266, lon=281`; `24.50S..37.75S`, `138.50E..152.50E`); projected CMIP6 OTTER grids use `0.25 deg` (`lat=53, lon=56`; `24.625S..37.625S`, `138.625E..152.375E`).
+- **`historical_otter_0p05deg_2001_2024.nc` (`season=24 x lat=266 x lon=281`):** Continuous historical 5 km OTTER water balance `float32` variables: `otter_iwr_mm`, `otter_iwu_gl`, `otter_peff_mm`, `otter_ro_mm`, `otter_dperc_mm`, `otter_obs_eta_iwr_mm`. **Masking note:** Non-irrigated and out-of-basin cells are stored as `0.0` (zero `NaN` cells); mask active irrigated cells before computing spatial averages (e.g., `otter_peff_mm > 0` or `irrigated_area_km2 > 0` from the matching 0.05 deg COGs).
+- **`projected_seasonal_cubes_0p25deg_2025_2100.nc` (`season=76 x ssp=4 x gcm=8 x lat=53 x lon=56`):** Complete individual-GCM annual 0.25 deg OTTER projection `float32` variables: `iwu_gl`, `iwr_mm`, `et0_harm_mm`, `rain_harm_mm`, `eta_harm_mm`, `peff_harm_mm`. **Masking note:** Non-irrigated cells are masked as `NaN` (`609` active irrigated cells per slice).
+- **`projected_spatial_period_maps.nc` (`period=3 x ssp=4 x lat=53 x lon=56`, plus 2D `lat=53 x lon=56`):** Ensemble-mean period summary maps: `float32` 4D variables `ens_mean_iwu_gl` (GL/cell), `ens_mean_iwr_mm` (mm), `ens_delta_iwu_gl` (GL change vs. Early 2025-2050), and `ens_delta_iwu_pct` (% change) are masked as `NaN` outside irrigated land (`0.0` on irrigated cells in Early baseline deltas); `gcm_sign_agreement` (`int16`, 4D `period x ssp x lat x lon`) holds `0` outside irrigated land, `8` on irrigated cells in the Early baseline period, and `0..8` agreeing-GCM counts in Middle and Late horizons; `irrigated_area_24yr_km2` (`float32`, **2D `lat=53 x lon=56`**) holds `0.0` outside irrigated land.
 - **`cogs_2001_2100.zip` (125 deflate-compressed tiled Cloud-Optimized GeoTIFFs + `gee_asset_manifest.json`):** Exact 1:1 raster mirror of the public Earth Engine assets:
   - `historical_seasonal_0p05deg/` (24 annual 5 km COGs, WY2001-WY2024, 11 bands: `iwu_gl`, `iwr_mm`, `ref_iwu_gl`, `ref_iwr_mm`, `bias_iwu_gl`, `eta_mm`, `et0_mm`, `rain_mm`, `peff_mm`, `etof`, `irrigated_area_km2`).
   - `historical_monthly_clim_0p05deg/` (8 Sep-Apr 5 km monthly climatology COGs, 8 bands).
   - `projected_seasonal_0p25deg/` (76 annual 0.25 deg ensemble COGs, WY2025-WY2100, 20 bands covering all 4 SSPs and inter-GCM SD).
   - `projected_period_summary_0p25deg/` (12 period x SSP 0.25 deg COGs, 16 bands including inter-GCM SD, `sign_agree`, phenology `Fp`, and `+/-10%` area sensitivity).
   - `static/` (5 static COGs: `mdb_static_historical_context_0p05deg.tif`, `mdb_anova_uncertainty_0p25deg.tif`, `mdb_koppen_geiger_1km.tif`, `modal_phenology_mdb_500m.tif`, `modal_phenology_griffith_30m.tif`).
-  - Exact per-band names, timestamps, and NoData values (`NaN` / `-9999.0` for float32 rasters; `0` for uint8 categorical rasters) are recorded in `gee_asset_manifest.json`.
+  - Exact per-band names, timestamps, and NoData conventions (`NaN` for float32 rasters; `0` for uint8 categorical rasters) are recorded in `gee_asset_manifest.json`.
 
 ## Public Google Earth Engine Assets (`projects/mdb-iwu/assets`)
 
-All 129 assets (125 images + 4 tables across 13 top-level paths) are publicly readable (`all_users_can_read: true`) with native band names preserved via `ee.data.startIngestion` and power the live Explorer App at `https://mdb-iwu.projects.earthengine.app/view/explorer` (source `src/gee/mdb_iwu_explorer.js` in the GitHub v1.0.0 source archive):
+All 129 assets (125 images + 4 tables across 13 top-level paths) are publicly readable (`all_users_can_read: true`) with native band names preserved via `ee.data.startIngestion` and power the live Explorer App at `https://mdb-iwu.projects.earthengine.app/view/explorer` (source `src/gee/mdb_iwu_explorer.js` in `mdb-iwu-mapping-1.0.0.zip`):
 
 - **ImageCollections:** `historical_seasonal_0p05deg` (24 images, 0.05 deg, 11 bands), `historical_monthly_clim_0p05deg` (8 images, 0.05 deg, 8 bands), `projected_period_summary_0p25deg` (12 images, 0.25 deg, 16 bands), `projected_seasonal_0p25deg` (76 images, 0.25 deg, 20 bands).
 - **Static Images:** `static_historical_context_0p05deg` (0.05 deg), `anova_uncertainty_0p25deg` (0.25 deg), `koppen_geiger_1km` (1 km), `modal_phenology_mdb_500m` (~500 m), `modal_phenology_griffith_30m` (30 m).
@@ -178,13 +194,27 @@ All 129 assets (125 images + 4 tables across 13 top-level paths) are publicly re
     manifest_rows.append(("DATA_DICTIONARY.md", 1, dd_p.stat().st_size, "CC-BY-4.0", "Variable definitions, units, CRS, and NoData conventions"))
 
     # 5. Write MANIFEST.md in repo root (included in GitHub v1.0.0 source archive; not duplicated in zenodo_release/)
-    total_files = len(manifest_rows) + 1  # + SHA256SUMS.txt
-    total_bytes = sum(r[2] for r in manifest_rows)
+    data_file_count = len(manifest_rows) + 1  # + SHA256SUMS.txt
+    data_bytes = sum(r[2] for r in manifest_rows)
+    src_zips = sorted(ZDIR.glob("mdb-iwu-mapping-*.zip"))
+    src_zip_path = src_zips[0] if src_zips else (ZDIR / "mdb-iwu-mapping-1.0.0.zip")
+    src_zip_name = src_zip_path.name
+    if src_zip_path.exists():
+        with zipfile.ZipFile(src_zip_path) as zf_s:
+            src_inner = len([n for n in zf_s.namelist() if not n.endswith("/")])
+        src_sz_str = _fmt_size(src_zip_path.stat().st_size)
+        total_top = data_file_count + 1
+        total_all_str = _fmt_size(data_bytes + src_zip_path.stat().st_size)
+        header_summary = f"- **Complete Zenodo deposit (`zenodo_release/`):** {total_top} top-level files ({total_all_str} total: {data_file_count} data/figure files [{_fmt_size(data_bytes)}] + `{src_zip_name}` [{src_sz_str}]; well below Zenodo's 100-file / 50 GB limits)."
+    else:
+        src_inner = "repo"
+        src_sz_str = "GitHub"
+        header_summary = f"- **Data & figure bundle (`zenodo_release/`):** {data_file_count} top-level files ({_fmt_size(data_bytes)}, uploaded alongside `{src_zip_name}` from GitHub for {data_file_count + 1} total Zenodo files; well below Zenodo's 100-file / 50 GB limits)."
     lines = [
         "# Zenodo v1.0.0 Release Manifest (`10.5281/zenodo.25514394`)",
         "",
-        f"- **Data & figure bundle (`zenodo_release/`):** {total_files} top-level files ({_fmt_size(total_bytes)}, uploaded alongside the GitHub `v1.0.0` source-code archive for {total_files + 1} total Zenodo files; well below Zenodo's 100-file / 50 GB limits).",
-        "- **Zero duplication:** Markdown documentation (`README.md`, `DATA_README.md`, `METHODS.md`, `MANIFEST.md`), `CITATION.cff`, `LICENSE`, `NOTICE`, and reproducible source code are supplied once via the GitHub `v1.0.0` release archive rather than duplicated loose in `zenodo_release/`.",
+        header_summary,
+        f"- **Zero duplication:** Markdown documentation (`README.md`, `DATA_README.md`, `METHODS.md`, `MANIFEST.md`), `CITATION.cff`, `LICENSE`, `NOTICE`, and reproducible source code are supplied once via `{src_zip_name}` rather than duplicated loose in `zenodo_release/`.",
         "- **Third-party exclusion audit:** Verified zero raw NASA NetCDFs, raw CSIRO/SILO/CMRSET rasters, HydroSHEDS/HydroRIVERS basemaps, or `paper/` drafts bundled.",
         "",
         "| Top-Level File | Inner Files | Size | License | Contents |",
@@ -192,8 +222,8 @@ All 129 assets (125 images + 4 tables across 13 top-level paths) are publicly re
     ]
     for name, cnt, sz, lic, desc in manifest_rows:
         lines.append(f"| `{name}` | {cnt} | {_fmt_size(sz)} | {lic} | {desc} |")
-    lines.append("| `SHA256SUMS.txt` | 1 | auto | CC-BY-4.0 | SHA-256 cryptographic checksums for all data/figure deposit files |")
-    lines.append("| GitHub `v1.0.0` source archive | repo | GitHub | Apache-2.0 | Complete Python pipeline, GEE scripts, figure scripts, 18 pytest checks, docs, `LICENSE`, `NOTICE`, and MDBA shapefile |")
+    lines.append("| `SHA256SUMS.txt` | 1 | auto | CC-BY-4.0 | SHA-256 cryptographic checksums for all deposit files |")
+    lines.append(f"| `{src_zip_name}` | {src_inner} | {src_sz_str} | Apache-2.0 | GitHub `v1.0.0` source archive: Python pipeline, GEE scripts, figure scripts, 18 pytest checks, docs, `LICENSE`, `NOTICE`, and MDBA shapefile |")
     manifest_md = "\n".join(lines) + "\n"
     assert "\u2014" not in manifest_md
     (ROOT / "MANIFEST.md").write_text(manifest_md, encoding="utf-8")

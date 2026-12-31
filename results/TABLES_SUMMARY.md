@@ -65,7 +65,7 @@ Generated programmatically from `results/` and `data/processed/`. Primary ET0F m
 | Lumped basin ET0F  | USDA-SCS (FAO HWSD v2 AWC)      | Gridded 0.05 deg                      |    0.960 |      1201.442 |     1148.994 |      1148.994 |            35.627 |    -1.801 |      0.973 |         128.227 |        127.618 |         127.618 |              33.789 |      -2.003 |
 | KG-stratified ET0F | FAO CROPWAT                     | Lumped basin mean (Jensen diagnostic) |    0.982 |       466.851 |      403.891 |       403.891 |            12.524 |     0.577 |      0.949 |          49.484 |         44.544 |          44.544 |              11.794 |       0.553 |
 
-### OTTER MAD Sensitivity (2017-2024, Gridded 0.05 deg)
+### OTTER MAD Sensitivity (2017-2024, Gridded 0.05 deg; Table S4)
 
 | eta_source          |   mad_frac |   vol_R2 |   vol_RMSD_GL |   vol_Bias_GL |   vol_RelBias_pct |   vol_NSE |   depth_R2 |   depth_RMSD_mm |   depth_Bias_mm |   depth_NSE |   mean_peff_mm |   mean_ro_mm |   mean_dperc_mm |
 |:--------------------|-----------:|---------:|--------------:|--------------:|------------------:|----------:|-----------:|----------------:|----------------:|------------:|---------------:|-------------:|----------------:|
@@ -90,7 +90,7 @@ Generated programmatically from `results/` and `data/processed/`. Primary ET0F m
 | Lumped basin max(0, ETa-Peff) CROPWAT           |      3628.953 |          403.891 |            12.524 |
 | Lumped basin unclamped (ETa-Peff) CROPWAT       |      3331.121 |          106.060 |             3.289 |
 
-## Table 5 (Projected Period Summary: Mean, Change, Inter-Model & Interannual Spread, +/-10% Bounds)
+## Table 5 & Table S5 (Projected Period Summary: Mean, Change, Inter-Model & Interannual Spread, +/-10% Bounds)
 
 | Period             | SSP      |   Mean_IWU_GL |   Change_GL |   Change_pct |   Intermodel_SD_GL |   Intermodel_CV_pct | Min_GCM       |   Min_GCM_GL | Max_GCM       |   Max_GCM_GL |   Interannual_SD_GL |   Interannual_CV_pct |   Mean_Minus10_GL |   Mean_Plus10_GL |   Mean_AltET0F_GL |   Mean_CROPWAT_GL |   Mean_Unharmonised_GL |
 |:-------------------|:---------|--------------:|------------:|-------------:|-------------------:|--------------------:|:--------------|-------------:|:--------------|-------------:|--------------------:|---------------------:|------------------:|-----------------:|------------------:|------------------:|-----------------------:|
@@ -127,9 +127,9 @@ Generated programmatically from `results/` and `data/processed/`. Primary ET0F m
 | KG:Cfa   | Late (2076-2100)   |       8 |       4 |        7 |        3 |       21 |         31 |  583249.429 |  310307.638 |  125367.559 |  147574.233 |  44329.663 |  41789.186 |  7027.344 |   6.308 |   0.000 |   5.947 |   0.004 |         53.203 |         21.495 |         25.302 |                 45.055 |                 20.993 |                 33.952 |              49.817 |              26.427 |              23.757 |                  7.282 |                  2.942 |                  3.463 |                      86.313 |                      1.467 |                      0.081 |
 | KG:Cfb   | Late (2076-2100)   |       8 |       4 |        7 |        3 |       21 |         31 |    1379.444 |     532.569 |     631.692 |     215.183 |     76.081 |    210.564 |    10.247 |   7.425 |   0.000 |  20.549 |   0.000 |         38.608 |         45.793 |         15.599 |                 31.807 |                 48.390 |                 19.803 |              31.024 |              52.445 |              16.531 |                  6.496 |                  7.705 |                  2.625 |                      83.175 |                      1.154 |                      0.286 |
 
-## Table 7 (MDB Phenological Sensitivity) & Table S4 (Griffith-Leeton Phenological Sensitivity)
+## Table 7 (MDB Phenological Sensitivity) & Table S7 (Griffith-Leeton Phenological Sensitivity)
 
-### Multiplicative Phenology Factors (Fp) & Class Depths
+### Multiplicative Phenology Factors (Fp) & Class Depths (Table S8)
 
 | region          | period               |   class_id | class_name                  |   mean_proportion_pct |   class_depth_2001_2024_mm |   composition_weighted_depth_mm |   baseline_depth_mm |     Fp |   pct_change_vs_baseline |
 |:----------------|:---------------------|-----------:|:----------------------------|----------------------:|---------------------------:|--------------------------------:|--------------------:|-------:|-------------------------:|
@@ -191,7 +191,7 @@ Generated programmatically from `results/` and `data/processed/`. Primary ET0F m
 | MDB      | SSP5-8.5 | Middle (2051-2075) |            3654.93 |           447.90 |         3711.19 |        454.79 |            56.26 |              1.54 |          3631.79 |         445.06 |            -23.14 |              -0.63 |        3621.82 |       443.84 |          -33.11 |            -0.91 |                 89.37 |       1.02 |        0.99 |      0.99 |
 | MDB      | SSP5-8.5 | Late (2076-2100)   |            4207.71 |           540.83 |         4272.47 |        549.16 |            64.76 |              1.54 |          4181.06 |         537.41 |            -26.64 |              -0.63 |        4169.59 |       535.93 |          -38.12 |            -0.91 |                102.88 |       1.02 |        0.99 |      0.99 |
 
-### Griffith-Leeton (Table S4)
+### Griffith-Leeton (Table S7)
 
 | Region          | SSP      | Period             |   Baseline_Mean_GL |   Baseline_SD_GL |   Early_Mean_GL |   Early_SD_GL |   Early_Delta_GL |   Early_Delta_pct |   Middle_Mean_GL |   Middle_SD_GL |   Middle_Delta_GL |   Middle_Delta_pct |   Late_Mean_GL |   Late_SD_GL |   Late_Delta_GL |   Late_Delta_pct |   Early_minus_Late_GL |   Fp_Early |   Fp_Middle |   Fp_Late |
 |:----------------|:---------|:-------------------|-------------------:|-----------------:|----------------:|--------------:|-----------------:|------------------:|-----------------:|---------------:|------------------:|-------------------:|---------------:|-------------:|----------------:|-----------------:|----------------------:|-----------:|------------:|----------:|
@@ -208,7 +208,7 @@ Generated programmatically from `results/` and `data/processed/`. Primary ET0F m
 | Griffith-Leeton | SSP5-8.5 | Middle (2051-2075) |             442.14 |            40.14 |          479.79 |         43.56 |            37.64 |              8.51 |           441.62 |          40.09 |             -0.52 |              -0.12 |         405.01 |        36.77 |          -37.13 |            -8.40 |                 74.77 |       1.09 |        1.00 |      0.92 |
 | Griffith-Leeton | SSP5-8.5 | Late (2076-2100)   |             495.48 |            46.52 |          537.67 |         50.48 |            42.19 |              8.51 |           494.90 |          46.46 |             -0.58 |              -0.12 |         453.87 |        42.61 |          -41.61 |            -8.40 |                 83.79 |       1.09 |        1.00 |      0.92 |
 
-## Koppen-Geiger Zone Projections (2025-2100)
+## Table S6: Koppen-Geiger Zone Projections (2025-2100)
 
 | KG_Zone   | Period             | SSP      |   Mean_IWU_GL |   Change_GL |   Change_pct |   Mean_IWR_mm |   Intermodel_SD_GL |   Intermodel_CV_pct |
 |:----------|:-------------------|:---------|--------------:|------------:|-------------:|--------------:|-------------------:|--------------------:|
@@ -261,7 +261,7 @@ Generated programmatically from `results/` and `data/processed/`. Primary ET0F m
 | Cfb       | Late (2076-2100)   | SSP3-7.0 |         51.01 |        8.42 |        19.77 |        338.46 |               5.63 |               11.05 |
 | Cfb       | Late (2076-2100)   | SSP5-8.5 |         55.92 |       13.11 |        30.64 |        371.05 |               6.62 |               11.84 |
 
-## Month-Specific Mann-Kendall Stationarity & Friedman Seasonality (2001-2024)
+## Table S2: Month-Specific Mann-Kendall Stationarity & Friedman Seasonality (2001-2024)
 
 | region   | series                       |   month |   n |      tau |         S |       Z |   p_value |   sen_slope |
 |:---------|:-----------------------------|--------:|----:|---------:|----------:|--------:|----------:|------------:|
@@ -345,7 +345,7 @@ Generated programmatically from `results/` and `data/processed/`. Primary ET0F m
 |  2023.00 |             10683.55 |   729.84 |  1138.27 |        483.93 |                0.64 |                  0.64 |          3247.59 |                 303.98 |        3376.08 |         316.01 |          324.04 |         63.35 |            96.55 |
 |  2024.00 |             11479.59 |   738.13 |  1239.42 |        385.42 |                0.58 |                  0.60 |          4042.58 |                 352.15 |        4686.69 |         408.26 |          322.07 |         61.37 |             1.97 |
 
-## Table S2: Annual Validation Breakdown (2017-2024)
+## Table S3: Annual Validation Breakdown (2017-2024)
 
 |   season |   irrigated_area_km2 |   ref_iwu_gl |   ref_iwu_mm |   est_kg_gl |   est_kg_mm |   diff_kg_gl |   est_lumped_gl |   est_lumped_mm |   diff_lumped_gl |   est_otter_obs_eta_gl |   diff_otter_obs_eta_gl |   est_cropwat_kg_gl |   est_cropwat_kg_mm |   diff_cropwat_kg_gl |   otter_peff_mm |   otter_ro_mm |   otter_dperc_mm |   uncredited_inseason_rain_gl |   obs_eta_minus_peff_gl |   structural_water_balance_bias_gl |
 |---------:|---------------------:|-------------:|-------------:|------------:|------------:|-------------:|----------------:|----------------:|-----------------:|-----------------------:|------------------------:|--------------------:|--------------------:|---------------------:|----------------:|--------------:|-----------------:|------------------------------:|------------------------:|-----------------------------------:|

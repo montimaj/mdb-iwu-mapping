@@ -24,7 +24,7 @@ This deposit archives the single-source-of-truth derived historical (2001-2024) 
 
 This Zenodo deposit applies a clean **dual-license carve-out**:
 - **Derived scientific datasets, tables, NetCDFs, COGs, and figures:** Creative Commons Attribution 4.0 International (**CC BY 4.0**).
-- **Bundled Python pipeline, tests, and plotting scripts (GitHub `v1.0.0` source archive):** **Apache License 2.0** (see `LICENSE` and `NOTICE`, including attribution for the OTTER v1.0.1 water-balance kernel in `src/otter_wb.py`).
+- **Bundled Python pipeline, tests, and plotting scripts (`mdb-iwu-mapping-1.0.0.zip`):** **Apache License 2.0** (see `LICENSE` and `NOTICE`, including attribution for the OTTER v1.0.1 water-balance kernel in `src/otter_wb.py`).
 
 ### Upstream Attribution and Non-Redistribution Policy
 
@@ -37,11 +37,11 @@ No raw third-party datasets are redistributed in this archive. Users can reprodu
 | **CSIRO Collection 73785 (30 m IA & IWU)** | CSIRO Data Access Portal (`10.25919/te6k-s377`; Pena-Arancibia et al., 2026) | CC BY 4.0 | No (fetched via `src/fetch_inputs.py`; derived summaries only) |
 | **CSIRO SLGA 6-Depth Soils** | CSIRO / TERN via GEE `CSIRO/SLGA` (Grundy et al., 2015, `10.1071/SR15191`; Gorelick et al., 2017) | CC BY 4.0 | No (fetched via `src/fetch_inputs.py`) |
 | **NASA NEX-GDDP-CMIP6** | GEE `NASA/GDDP-CMIP6` (`historical`, `ssp245`, `ssp585`; Gorelick et al., 2017) & AWS Open Data `s3://nex-gddp-cmip6` (`ssp126`, `ssp370` v2.0; Thrasher et al., 2021, 2022; `10.7917/OFSG3345`) | CC BY-SA 4.0 / CMIP6 | No (fetched via `src/gee/fetch_cmip6_gee.py` & `fetch_cmip6_s3_worker.py`) |
-| **FAO HWSD v2 Soil AWC** | FAO via GEE Community Catalog `projects/sat-io/open-datasets/FAO/HWSD_V2_SMU` (Roy et al., 2026, `10.1029/2026EF009796`) | Open data / CC BY-NC-SA 3.0 IGO | No (fetched via `src/fetch_inputs.py`) |
+| **FAO HWSD v2 Soil AWC** | FAO & IIASA (2023; `10.4060/cc3823en`) via GEE Community Catalog `projects/sat-io/open-datasets/FAO/HWSD_V2_SMU` (Roy et al., 2026, `10.1029/2026EF009796`) | Open data / CC BY-NC-SA 3.0 IGO | No (fetched via `src/fetch_inputs.py`) |
 | **1 km Koppen-Geiger Maps** | Beck et al. (2023; `10.1038/s41597-023-02549-6`) | CC BY 4.0 | No (fetched via `src/fetch_inputs.py`) |
 | **OTTER v1.0.1** | Doherty et al. (2026; `10.2139/ssrn.6986440`; `https://github.com/watrs-csumb/otter`) | Apache-2.0 | Kernel integrated with attribution in `src/otter_wb.py` |
 | **MERIT DEM v1.0.3 (90 m)** | Yamazaki et al. (2017; `10.1002/2017GL072874`) via GEE `MERIT/DEM/v1_0_3` | CC BY-NC 4.0 / ODbL | **Excluded** (elevation sampled via GEE for ASCE-PM atmospheric pressure) |
-| **refet v0.5.0 / openet-refet-gee v0.7.1** | OpenET / WSWUP implementing ASCE-EWRI (2005, 2025; `10.1061/9780784408056`, `10.1061/JIDEDH.IRENG-10491`) | Apache-2.0 | Pinned dependencies |
+| **refet v0.5.0 / openet-refet-gee v0.7.1** | Morton (2025, 2026; OpenET / WSWUP) implementing ASCE-EWRI (2005, 2025; `10.1061/9780784408056`, `10.1061/JIDEDH.IRENG-10491`) | Apache-2.0 | Pinned dependencies |
 | **MDB Boundary Shapefile** | Murray-Darling Basin Authority (2017/2019; `EPSG:4283`) | CC BY 4.0 | Included in repo (`data/MDB_shapefile/`) |
 | **HydroSHEDS / HydroRIVERS v1.0** | Lehner & Grill (2013; `10.1002/hyp.9740`) | Academic / non-commercial | **Excluded** (never redistributed under CC-BY-4.0; fetched locally by `figures/fetch_data.py`) |
 | **ABS ASGS Ed. 3 State Boundaries** | Australian Bureau of Statistics (2021) | CC BY 4.0 | No (fetched locally by `figures/fetch_data.py`) |
@@ -61,7 +61,7 @@ The complete multi-resolution OTTER dataset (2001-2100) is mirrored as **129 pub
   - `projected_seasonal_0p25deg` (76 seasonal ensemble images, 2025-2100, 0.25 deg, 20 bands across all 4 SSPs)
 - **Static rasters:** `static_historical_context_0p05deg` (0.05 deg), `anova_uncertainty_0p25deg` (0.25 deg), `koppen_geiger_1km` (1 km), `modal_phenology_mdb_500m` (~500 m), `modal_phenology_griffith_30m` (30 m)
 - **Vector and summary FeatureCollections:** `mdb_boundary`, `griffith_leeton_bbox`, `basin_summary_seasonal` (404 rows), `basin_summary_periods_anova` (15 rows)
-- **Interactive Explorer App:** Live at [https://mdb-iwu.projects.earthengine.app/view/explorer](https://mdb-iwu.projects.earthengine.app/view/explorer) (no Earth Engine account required; source `src/gee/mdb_iwu_explorer.js` included in the GitHub `v1.0.0` source archive and documented in `src/gee/README.md`), providing five exploration modes, Linked Split-Map Swipe comparisons, Basin/KG dashboards, and click-anywhere pixel charts.
+- **Interactive Explorer App:** Live at [https://mdb-iwu.projects.earthengine.app/view/explorer](https://mdb-iwu.projects.earthengine.app/view/explorer) (no Earth Engine account required; source `src/gee/mdb_iwu_explorer.js` included in `mdb-iwu-mapping-1.0.0.zip` and documented in `src/gee/README.md`), providing five exploration modes, Linked Split-Map Swipe comparisons, Basin/KG dashboards, and click-anywhere pixel charts.
 
 ---
 

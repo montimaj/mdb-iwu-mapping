@@ -259,7 +259,7 @@ def build_historical_assets(
     col_id = f"{asset_root}/historical_seasonal_0p05deg"
     manifest["collections"].append(col_id)
 
-    # Load daily OTTER seasonal outputs on 0.05 deg (single source of truth matching Table S1/S2)
+    # Load daily OTTER seasonal outputs on 0.05 deg (single source of truth matching Table S1/S3)
     with xr.open_dataset(cfg.PROCESSED_DIR / "historical_otter_0p05deg_2001_2024.nc") as ds_ot:
         otter_iwr_ann = ds_ot["otter_iwr_mm"].values.astype(np.float64)
         otter_peff_ann = ds_ot["otter_peff_mm"].values.astype(np.float64)
