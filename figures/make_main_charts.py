@@ -96,9 +96,9 @@ def build_fig3_climate(out_dir=cfg.FIGURES_OUT_DIR, stem="Fig3_climate_timeserie
 
     axes[0].text(2012.5, axes[0].get_ylim()[1] * 0.98, "Historical (2001-2024)", ha="center", va="top", fontsize=7.0, color=ps.SCI_MUTED)
     axes[0].text(2062.0, axes[0].get_ylim()[1] * 0.98, "Harmonised projections (2025-2100)", ha="center", va="top", fontsize=7.0, color=ps.SCI_MUTED)
-    axes[1].set_ylim(635, 888)
-    axes[1].text(2008.5, 876, "Millennium\n('07-'10)", ha="center", va="top", fontsize=5.8, fontweight="bold", color="#9a3412", linespacing=1.05, zorder=6)
-    axes[1].text(2019.5, 876, "'19-'20\ndrought", ha="center", va="top", fontsize=5.8, fontweight="bold", color="#9a3412", linespacing=1.05, zorder=6)
+    axes[1].set_ylim(635, 898)
+    axes[1].text(2008.5, 888, "Millennium\nDrought\n('07-'10)", ha="center", va="top", fontsize=5.6, fontweight="bold", color="#9a3412", linespacing=1.02, zorder=6)
+    axes[1].text(2019.5, 888, "'19-'20\ndrought", ha="center", va="top", fontsize=5.6, fontweight="bold", color="#9a3412", linespacing=1.02, zorder=6)
     axes[-1].set_xlabel("Irrigation season (ending year)")
     axes[-1].set_xlim(2000, 2101)
     axes[-1].set_xticks([2001, 2010, 2020, 2030, 2040, 2050, 2060, 2070, 2080, 2090, 2100])
