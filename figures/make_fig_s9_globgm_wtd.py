@@ -302,6 +302,16 @@ def build_fig_s9_globgm_wtd(out_dir=cfg.FIGURES_OUT_DIR, stem="FigS9_globgm_shal
         bbox=dict(facecolor="white", edgecolor="#cccccc", lw=0.4, alpha=0.92, pad=1.5), zorder=7,
     )
     ps.add_panel_label(ax_b, "b", x=0.03, y=0.96, fontsize=8.4, halo=True)
+    # Subtle river-corridor labels on panel (b) illustrating shallow water tables along major corridors
+    for rx, ry, rlbl, rrot in (
+        (144.35, -31.15, "Darling R.", 34),
+        (145.20, -33.75, "Murrumbidgee R.", 12),
+        (141.55, -33.72, "Murray R.", -12),
+    ):
+        ax_b.text(
+            rx, ry, rlbl, fontsize=4.6, fontstyle="italic", color="#1b4f72",
+            rotation=rrot, ha="center", va="center", path_effects=ps.TEXT_HALO, zorder=7,
+        )
 
     p_rz = s_irr.loc["historical", "pct_le_rz"]
     p_cap = s_irr.loc["historical", "pct_le_rz_plus_2m"] - p_rz
@@ -373,6 +383,22 @@ def build_fig_s9_globgm_wtd(out_dir=cfg.FIGURES_OUT_DIR, stem="FigS9_globgm_shal
             bbox=dict(facecolor="white", edgecolor="#cccccc", lw=0.4, alpha=0.92, pad=1.5), zorder=7,
         )
         ps.add_panel_label(ax_p, letter, x=0.03, y=0.96, fontsize=8.4, halo=True)
+
+    # Highlight southern alluvial drawdown hotspots on panel (f) (SSP5-8.5) matching Section 4.2 & Fig. S9 caption
+    ax_f.annotate(
+        "Southern alluvial\ndrawdown hotspots",
+        xy=(146.55, -35.85),
+        xytext=(144.35, -32.55),
+        ha="center",
+        va="center",
+        fontsize=4.75,
+        fontweight="bold",
+        color="#262626",
+        linespacing=1.05,
+        path_effects=ps.TEXT_HALO,
+        arrowprops=dict(arrowstyle="-", color="#333333", lw=0.58, shrinkA=1, shrinkB=2),
+        zorder=8,
+    )
 
     cax_d = fig.add_axes([0.24, 0.072, 0.54, 0.016])
     cb_d = fig.colorbar(im_ref, cax=cax_d, orientation="horizontal", extend="both")

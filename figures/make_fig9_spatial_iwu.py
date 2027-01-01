@@ -131,6 +131,22 @@ def build_fig9_spatial(out_dir=cfg.FIGURES_OUT_DIR, stem="Fig9_spatial_projected
     ps.add_geodesic_scalebar(axes[3, 0], lon0=138.85, lat0=-29.85, length_km=300, fontsize=5.2, lw=0.9)
     ps.add_north_arrow(axes[3, 0], x_frac=0.91, y_frac=0.10, size_frac=0.09, fontsize=6.2)
 
+    # Regional callout on panel (e) highlighting the northern summer-rainfall low-agreement zone referenced in Section 3.3
+    axes[1, 1].annotate(
+        "Northern\nsummer-rainfall\nzone",
+        xy=(148.35, -30.25),
+        xytext=(141.35, -28.80),
+        ha="center",
+        va="center",
+        fontsize=4.65,
+        fontweight="bold",
+        color="#262626",
+        linespacing=1.05,
+        path_effects=ps.TEXT_HALO,
+        arrowprops=dict(arrowstyle="-", color="#444444", lw=0.55, shrinkA=1, shrinkB=2),
+        zorder=8,
+    )
+
     # Two clean bottom colorbars (Col 1 absolute; Cols 2-3 diverging change)
     cax1 = fig.add_axes([0.085, 0.056, 0.270, 0.013])
     cb1 = fig.colorbar(im_abs, cax=cax1, orientation="horizontal", extend="max")

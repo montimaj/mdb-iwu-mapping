@@ -171,6 +171,30 @@ def build_fig1(out_dir=cfg.FIGURES_OUT_DIR, stem="Fig1_study_area"):
         zorder=9,
     )
 
+    # Key regional district callouts (matching text & Fig. 6 geographic references)
+    for (tx, ty), (lx, ly), lbl, ha in [
+        ((151.35, -27.70), (149.75, -25.15), "Darling Downs", "center"),
+        ((142.15, -34.20), (142.15, -32.55), "Sunraysia", "center"),
+        ((140.25, -34.35), (140.65, -36.20), "Lower Murray", "center"),
+    ]:
+        ax_a.annotate(
+            lbl,
+            xy=(tx, ty),
+            xytext=(lx, ly),
+            ha=ha,
+            va="center",
+            fontsize=5.6,
+            fontweight="bold",
+            color="#333333",
+            path_effects=ps.TEXT_HALO,
+            arrowprops=dict(arrowstyle="-", color="#444444", lw=0.65, shrinkA=1, shrinkB=2),
+            zorder=9,
+        )
+    ax_a.text(
+        151.15, -33.25, "Eastern\nuplands", fontsize=5.5, style="italic", color="#555555",
+        ha="center", va="center", path_effects=ps.TEXT_HALO, zorder=9,
+    )
+
     # Key river labels & state abbreviations (placed cleanly with zero overlap)
     for lon_t, lat_t, txt, rot in [
         (144.3, -30.5, "Darling R.", 36),

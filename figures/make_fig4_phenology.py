@@ -48,6 +48,9 @@ def build_fig2(out_dir=cfg.FIGURES_OUT_DIR, stem="Fig4_phenology_maps"):
         bbox=tuple(mdb.total_bounds),
     ).to_crs(4326)
     riv_major = gpd.clip(riv[riv["DIS_AV_CMS"] >= 25.0], mdb)
+    from shapely.geometry import box as sbox
+    gl_w, gl_s, gl_e, gl_n = cfg.GRIFFITH_LEETON_BOUNDS_4326
+    riv_gl = gpd.clip(riv[riv["DIS_AV_CMS"] >= 25.0], gpd.GeoDataFrame(geometry=[sbox(gl_w, gl_s, gl_e, gl_n)], crs=4326))
 
     with rasterio.open(cfg.PROCESSED_DIR / "modal_phenology_mdb_0p005deg.tif") as src_m:
         mdb_modal = src_m.read(1)
@@ -81,7 +84,6 @@ def build_fig2(out_dir=cfg.FIGURES_OUT_DIR, stem="Fig4_phenology_maps"):
     ax_d = fig.add_axes([0.625, 0.130, 0.345, 0.262])
 
     w, s, e, n = MAP_BOUNDS
-    gl_w, gl_s, gl_e, gl_n = cfg.GRIFFITH_LEETON_BOUNDS_4326
 
     # Panel (a): MDB modal phenology (2001-2024)
     ax_a.set_facecolor("#eef3f7")
@@ -107,6 +109,16 @@ def build_fig2(out_dir=cfg.FIGURES_OUT_DIR, stem="Fig4_phenology_maps"):
         arrowprops=dict(arrowstyle="-", color=ps.SCI_INK, lw=0.75),
         zorder=7,
     )
+    # Subtle italic river-corridor labels on panel (a) for catchment orientation
+    for rx, ry, rlbl, rrot in (
+        (144.35, -31.15, "Darling R.", 34),
+        (144.75, -34.18, "Murrumbidgee R.", 12),
+        (141.65, -34.25, "Murray R.", -12),
+    ):
+        ax_a.text(
+            rx, ry, rlbl, fontsize=5.6, fontstyle="italic", color="#1b4f72",
+            rotation=rrot, ha="center", va="center", path_effects=ps.TEXT_HALO, zorder=7,
+        )
     ax_a.set_xlim(w, e)
     ax_a.set_ylim(s, n)
     ps.format_lon_lat_ticks(ax_a, lons=(140, 145, 150), lats=(-36, -32, -28, -24))
@@ -123,6 +135,8 @@ def build_fig2(out_dir=cfg.FIGURES_OUT_DIR, stem="Fig4_phenology_maps"):
         ax_p.set_facecolor(ps.NON_IRR_BG)
         ma = np.ma.masked_where(arr_p == 0, arr_p)
         ax_p.imshow(ma, extent=gl_ext, origin="upper", cmap=cmap_crop, norm=norm_crop, aspect="auto", interpolation="nearest", zorder=2)
+        if len(riv_gl):
+            riv_gl.plot(ax=ax_p, color=ps.RIVER_BLUE, lw=0.70, alpha=0.68, zorder=3)
         ax_p.set_xlim(gl_w, gl_e)
         ax_p.set_ylim(gl_s, gl_n)
         ps.format_lon_lat_ticks(ax_p, lons=(145.5, 146.0, 146.5), lats=(-35.0, -34.5, -34.2), show_x=show_x)
@@ -135,6 +149,41 @@ def build_fig2(out_dir=cfg.FIGURES_OUT_DIR, stem="Fig4_phenology_maps"):
             ax_p.tick_params(axis="x", bottom=False)
         ax_p.set_yticklabels(["35.0°S", "34.6°S", "34.2°S"])
         ps.add_panel_label(ax_p, letter, x=0.025, y=0.95, fontsize=8.0, halo=True)
+
+    # Local place & irrigation-area reference labels on panel (b) only (keeping c-d uncluttered)
+    for tx, ty, lx, ly, lbl in (
+        (146.04, -34.29, 145.68, -34.20, "Griffith"),
+        (146.40, -34.56, 146.52, -34.34, "Leeton"),
+    ):
+        ax_b.plot(tx, ty, marker="o", ms=2.6, mfc="#111111", mec="white", mew=0.45, zorder=6)
+        ax_b.annotate(
+            lbl, xy=(tx, ty), xytext=(lx, ly),
+            ha="center", va="center", fontsize=5.3, fontweight="bold", color="#111111",
+            path_effects=ps.TEXT_HALO,
+            arrowprops=dict(arrowstyle="-", color="#333333", lw=0.55, shrinkA=1, shrinkB=2.5),
+            zorder=7,
+        )
+    ax_b.annotate(
+        "Murrumbidgee\nIrrigation Area",
+        xy=(145.92, -34.44), xytext=(145.60, -34.43),
+        ha="center", va="center", fontsize=4.85, fontweight="bold", color="#262626",
+        linespacing=1.05, path_effects=ps.TEXT_HALO,
+        arrowprops=dict(arrowstyle="-", color="#444444", lw=0.55, shrinkA=1, shrinkB=2),
+        zorder=7,
+    )
+    ax_b.annotate(
+        "Coleambally\nIrrigation Area",
+        xy=(146.02, -34.86), xytext=(146.44, -34.90),
+        ha="center", va="center", fontsize=4.85, fontweight="bold", color="#262626",
+        linespacing=1.05, path_effects=ps.TEXT_HALO,
+        arrowprops=dict(arrowstyle="-", color="#444444", lw=0.55, shrinkA=1, shrinkB=2),
+        zorder=7,
+    )
+    ax_b.text(
+        145.59, -34.62, "Murrumbidgee R.",
+        ha="center", va="center", fontsize=4.65, fontstyle="italic", color="#1b4f72",
+        rotation=12, path_effects=ps.TEXT_HALO, zorder=7,
+    )
     ps.add_geodesic_scalebar(ax_d, lon0=145.34, lat0=-35.04, length_km=25, fontsize=6.0, tick_frac=0.03)
 
     # Shared bottom legend across all 5 phenological classes

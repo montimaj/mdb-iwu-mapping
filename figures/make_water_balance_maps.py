@@ -212,6 +212,40 @@ def build_fig6_primary_maps(out_dir=cfg.FIGURES_OUT_DIR, stem="Fig6_historical_w
             ps.add_geodesic_scalebar(ax, lon0=138.85, lat0=-30.15, length_km=300.0, fontsize=5.4, lw=0.95)
             ps.add_north_arrow(ax, x_frac=0.91, y_frac=0.11, size_frac=0.085, fontsize=6.2)
 
+        # Panel-specific regional callouts matching Results Section 3.1 text directly
+        panel_callouts = {
+            0: [
+                ((151.35, -27.70), (150.05, -25.15), "Darling\nDowns"),
+                ((145.40, -35.10), (143.65, -32.90), "Murray-\nMurrumbidgee"),
+            ],
+            1: [
+                ((150.35, -31.20), (151.15, -34.25), "Eastern\nuplands"),
+                ((142.15, -34.20), (142.75, -32.75), "Sunraysia"),
+                ((140.20, -34.35), (141.15, -36.85), "Lower\nMurray"),
+            ],
+            2: [
+                ((148.65, -29.65), (145.85, -27.95), "Western\nnorthern\nvalleys"),
+                ((145.80, -34.55), (145.95, -32.65), "Murrumbidgee"),
+                ((142.15, -34.20), (142.20, -32.85), "Sunraysia"),
+                ((140.20, -34.35), (141.15, -36.85), "Lower\nMurray"),
+            ],
+        }
+        for (tx, ty), (lx, ly), lbl in panel_callouts.get(idx, []):
+            ax.annotate(
+                lbl,
+                xy=(tx, ty),
+                xytext=(lx, ly),
+                ha="center",
+                va="center",
+                fontsize=5.05,
+                fontweight="bold",
+                color="#262626",
+                linespacing=1.05,
+                path_effects=ps.TEXT_HALO,
+                arrowprops=dict(arrowstyle="-", color="#444444", lw=0.60, shrinkA=1, shrinkB=2),
+                zorder=8,
+            )
+
         # Individual crisp horizontal colorbar aligned to each panel
         pos = ax.get_position()
         cax = fig.add_axes([pos.x0 + 0.008, 0.108, pos.width - 0.016, 0.024])
@@ -264,6 +298,32 @@ def build_fig_s5_peff_comparison_maps(out_dir=cfg.FIGURES_OUT_DIR, stem="FigS5_p
         if idx == 3:
             ps.add_geodesic_scalebar(ax, lon0=138.85, lat0=-30.15, length_km=300.0, fontsize=5.4, lw=0.95)
             ps.add_north_arrow(ax, x_frac=0.91, y_frac=0.11, size_frac=0.085, fontsize=6.2)
+
+        # Panel-specific regional callouts matching Section 3.1 and Fig. S5 caption
+        s5_callouts = {
+            1: [
+                ((150.25, -31.30), (151.15, -34.25), "Humid\nuplands"),
+            ],
+            3: [
+                ((148.85, -29.65), (146.65, -27.85), "Northern\nplains"),
+                ((145.45, -35.15), (143.35, -32.80), "Riverina"),
+            ],
+        }
+        for (tx, ty), (lx, ly), clbl in s5_callouts.get(idx, []):
+            ax.annotate(
+                clbl,
+                xy=(tx, ty),
+                xytext=(lx, ly),
+                ha="center",
+                va="center",
+                fontsize=5.05,
+                fontweight="bold",
+                color="#262626",
+                linespacing=1.05,
+                path_effects=ps.TEXT_HALO,
+                arrowprops=dict(arrowstyle="-", color="#444444", lw=0.60, shrinkA=1, shrinkB=2),
+                zorder=8,
+            )
 
     cax = fig.add_axes([0.22, 0.068, 0.58, 0.016])
     cb = fig.colorbar(im_ref, cax=cax, orientation="horizontal", extend="both")

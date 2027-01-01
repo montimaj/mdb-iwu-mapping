@@ -112,6 +112,20 @@ def build_fig_s2_harmonisation(out_dir=cfg.FIGURES_OUT_DIR, stem="FigS2_silo_har
     ps.add_geodesic_scalebar(ax_a, lon0=138.85, lat0=-29.55, length_km=300.0, fontsize=5.0, lw=0.9)
     ps.add_north_arrow(ax_a, x_frac=0.90, y_frac=0.11, size_frac=0.085, fontsize=5.8)
     ps.add_panel_label(ax_a, "a", x=0.03, y=0.96, fontsize=8.5, halo=True)
+    # Regional KG-zone bias callouts matching Section 2.4 and Fig. S2 caption
+    for (tx, ty), (lx, ly), clbl in (
+        ((148.65, -29.20), (146.20, -27.25), "Northern\nBSh"),
+        ((150.25, -31.25), (151.15, -33.55), "Eastern\nCfa"),
+        ((144.30, -34.90), (143.55, -31.80), "Southern\nBSk"),
+        ((146.55, -36.45), (148.75, -35.85), "Cfb"),
+    ):
+        ax_a.annotate(
+            clbl, xy=(tx, ty), xytext=(lx, ly),
+            ha="center", va="center", fontsize=4.8, fontweight="bold", color="#262626",
+            linespacing=1.05, path_effects=ps.TEXT_HALO,
+            arrowprops=dict(arrowstyle="-", color="#444444", lw=0.55, shrinkA=1, shrinkB=2),
+            zorder=8,
+        )
 
     cax_a = fig.add_axes([0.067, 0.515, 0.248, 0.015])
     cb_a = fig.colorbar(im_a, cax=cax_a, orientation="horizontal", extend="both")
@@ -350,6 +364,27 @@ def build_fig_s6_kg_aridification(out_dir=cfg.FIGURES_OUT_DIR, stem="FigS6_kg_ar
         ps.add_panel_label(ax_p, letter, x=0.03, y=0.96, fontsize=8.0, halo=True)
     ps.add_geodesic_scalebar(ax_a, lon0=138.85, lat0=-30.15, length_km=300.0, fontsize=5.2, lw=0.90)
     ps.add_north_arrow(ax_a, x_frac=0.91, y_frac=0.11, size_frac=0.085, fontsize=6.0)
+    # Period badges in empty NW corner + key aridification transition callouts on (b)
+    for ax_p, btxt in ((ax_a, "1991-2020"), (ax_b, "2071-2099\n(SSP5-8.5)")):
+        ax_p.text(
+            0.03, 0.855, btxt,
+            transform=ax_p.transAxes, ha="left", va="top", fontsize=5.3,
+            color=ps.SCI_INK, linespacing=1.15,
+            bbox=dict(facecolor="white", edgecolor="#cccccc", lw=0.4, alpha=0.92, pad=1.5),
+            zorder=7,
+        )
+    for (tx, ty), (lx, ly), clbl in (
+        ((149.40, -29.50), (146.75, -27.15), "Northern plains\n(Cfa→BSh)"),
+        ((145.55, -35.05), (143.75, -32.25), "Riverina\n(BSk→BSh)"),
+        ((140.45, -34.30), (140.95, -37.05), "Lower Murray\n(BSk→BWh)"),
+    ):
+        ax_b.annotate(
+            clbl, xy=(tx, ty), xytext=(lx, ly),
+            ha="center", va="center", fontsize=4.65, fontweight="bold", color="#1a1a1a",
+            linespacing=1.05, path_effects=ps.TEXT_HALO,
+            arrowprops=dict(arrowstyle="-", color="#333333", lw=0.55, shrinkA=1, shrinkB=2),
+            zorder=8,
+        )
 
     # Panel (c): % of MDB irrigated footprint shifting KG class by 2071-2099 across SSPs
     sh = tr_late[tr_late["shifted"]].groupby("SSP")["area_pct_of_mdb_irrigated"].sum().reindex(cfg.ACTIVE_SSPS)
@@ -529,6 +564,20 @@ def build_fig_s8_spatial_anova(out_dir=cfg.FIGURES_OUT_DIR, stem="FigS8_spatial_
     ps.add_geodesic_scalebar(ax_b, lon0=138.85, lat0=-30.15, length_km=300.0, fontsize=5.4, lw=0.95)
     ps.add_north_arrow(ax_b, x_frac=0.91, y_frac=0.11, size_frac=0.085, fontsize=6.2)
     ps.add_panel_label(ax_b, "b", x=0.03, y=0.96, fontsize=8.5, halo=True)
+    # Regional callouts matching Fig. S8 caption verbatim
+    for (tx, ty), (lx, ly), clbl in (
+        ((148.90, -29.30), (146.60, -27.35), "Northern Darling\ncatchments"),
+        ((142.15, -34.20), (142.75, -32.65), "Sunraysia"),
+        ((140.25, -34.55), (140.95, -36.90), "Lower\nMurray"),
+        ((145.35, -36.45), (148.15, -35.80), "Goulburn"),
+    ):
+        ax_b.annotate(
+            clbl, xy=(tx, ty), xytext=(lx, ly),
+            ha="center", va="center", fontsize=5.2, fontweight="bold", color="#262626",
+            linespacing=1.05, path_effects=ps.TEXT_HALO,
+            arrowprops=dict(arrowstyle="-", color="#444444", lw=0.60, shrinkA=1, shrinkB=2),
+            zorder=8,
+        )
 
     cax = fig.add_axes([0.595, 0.118, 0.375, 0.024])
     cb = fig.colorbar(im, cax=cax, orientation="horizontal")
@@ -588,6 +637,27 @@ def build_fig_s1_otter_mechanics(out_dir=cfg.FIGURES_OUT_DIR, stem="FigS1_otter_
     )
     ps.add_geodesic_scalebar(ax_a, lon0=138.85, lat0=-30.15, length_km=300.0, fontsize=5.2, lw=0.90)
     ps.add_north_arrow(ax_a, x_frac=0.91, y_frac=0.11, size_frac=0.085, fontsize=6.0)
+    # Period badges in empty NW corner + key aridification transition callouts on (b)
+    for ax_p, btxt in ((ax_a, "1991-2020"), (ax_b, "2071-2099\n(SSP5-8.5)")):
+        ax_p.text(
+            0.03, 0.855, btxt,
+            transform=ax_p.transAxes, ha="left", va="top", fontsize=5.3,
+            color=ps.SCI_INK, linespacing=1.15,
+            bbox=dict(facecolor="white", edgecolor="#cccccc", lw=0.4, alpha=0.92, pad=1.5),
+            zorder=7,
+        )
+    for (tx, ty), (lx, ly), clbl in (
+        ((149.40, -29.50), (146.75, -27.15), "Northern plains\n(Cfa→BSh)"),
+        ((145.55, -35.05), (143.75, -32.25), "Riverina\n(BSk→BSh)"),
+        ((140.45, -34.30), (140.95, -37.05), "Lower Murray\n(BSk→BWh)"),
+    ):
+        ax_b.annotate(
+            clbl, xy=(tx, ty), xytext=(lx, ly),
+            ha="center", va="center", fontsize=4.65, fontweight="bold", color="#1a1a1a",
+            linespacing=1.05, path_effects=ps.TEXT_HALO,
+            arrowprops=dict(arrowstyle="-", color="#333333", lw=0.55, shrinkA=1, shrinkB=2),
+            zorder=8,
+        )
     ps.add_panel_label(ax_a, "a", x=0.03, y=0.96, fontsize=8.3, halo=True)
 
     cax_a = fig.add_axes([0.070, 0.120, 0.254, 0.024])
